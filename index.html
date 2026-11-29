@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git Visual Guide — learn Git &amp; GitHub in 5-minute animated lessons</title>
+<style>
+  :root{--bg:#0f1420;--panel:#171e2e;--line:#2c3850;--text:#e6ebf5;--muted:#93a0b8;--accent:#f05133;--ok:#3ccf91}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .hero{padding:56px 24px 32px;text-align:center}
+  .hero h1{font-size:38px;margin:0 0 10px}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--muted);font-size:17px;max-width:620px;margin:0 auto}
+  main{max-width:1100px;margin:0 auto;padding:0 24px 60px}
+  h2{font-size:20px;margin:36px 0 6px}
+  .mdesc{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .lesson{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s}
+  a.lesson:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .lesson .n{color:var(--muted);font-size:12px;font-weight:600}
+  .lesson code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;margin:6px 0;color:#fff}
+  .lesson .d{font-size:13px;color:var(--muted)}
+  .lesson .s{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+  .s.ready{background:rgba(60,207,145,.15);color:var(--ok)}
+  .s.soon{background:rgba(147,160,184,.12);color:var(--muted)}
+  div.lesson{opacity:.6}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Git <span>Visual</span> Guide</h1>
+  <p>Learn Git and GitHub one command at a time. Each lesson takes about 5 minutes and uses an animation you can step through.</p>
+</div>
+<main id="modules"></main>
+<script>
+// Add a lesson: create lessons/<file>.html, then set its "file" here.
+const modules = [
+  {name:'Module 1 · Basics', desc:'Your first repository and the edit → add → commit loop.', lessons:[
+    ['01','git init','Turn a folder into a repository'],
+    ['02','git status','See what changed'],
+    ['03','git add & git commit','The three areas of Git','lessons/03-git-add-commit.html'],
+    ['04','git log','Read the project history'],
+    ['05','git diff','Compare versions line by line'],
+    ['06','.gitignore','Keep files out of Git'],
+  ]},
+  {name:'Module 2 · Branching', desc:'Work on ideas in parallel without breaking main.', lessons:[
+    ['07','git branch','Create and list branches'],
+    ['08','git switch / checkout','Move between branches'],
+    ['09','git merge','Combine branches (fast-forward and 3-way)'],
+    ['10','Merge conflicts','Why they happen and how to fix them'],
+    ['11','git rebase','Replay commits on a new base'],
+  ]},
+  {name:'Module 3 · Undoing things', desc:'Every way to go back, and which ones are safe.', lessons:[
+    ['12','git restore','Discard or unstage changes'],
+    ['13','git reset','Move a branch back (soft, mixed, hard)'],
+    ['14','git revert','Undo a commit safely'],
+    ['15','git stash','Put work aside for later'],
+    ['16','git reflog','Recover "lost" commits'],
+  ]},
+  {name:'Module 4 · Remotes', desc:'Share your work and sync with others.', lessons:[
+    ['17','git clone','Copy a repository'],
+    ['18','git remote','Connect to GitHub'],
+    ['19','git push','Upload your commits'],
+    ['20','git fetch vs git pull','Download changes'],
+    ['21','Tracking branches','origin/main explained'],
+  ]},
+  {name:'Module 5 · Power tools', desc:'Handy commands for real projects.', lessons:[
+    ['22','git cherry-pick','Copy one commit to another branch'],
+    ['23','git tag','Mark releases'],
+    ['24','git bisect','Find the commit that broke things'],
+    ['25','git blame','See who changed a line'],
+  ]},
+  {name:'Module 6 · GitHub', desc:'Collaboration on GitHub, in the browser and with the gh CLI.', lessons:[
+    ['26','Fork & pull request','The open-source workflow'],
+    ['27','gh auth & gh repo','The GitHub CLI basics'],
+    ['28','gh pr create / review','Pull requests from the terminal'],
+    ['29','Issues & Projects','Track work on GitHub'],
+    ['30','GitHub Actions','Automate tests and deploys'],
+    ['31','GitHub Pages','Publish a website from a repo'],
+  ]},
+];
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+document.getElementById('modules').innerHTML = modules.map(m=>`
+  <h2>${m.name}</h2><p class="mdesc">${m.desc}</p>
+  <div class="grid">${m.lessons.map(([n,t,d,f])=> f
+    ? `<a class="lesson" href="${f}"><div class="n">LESSON ${n}</div><code>${esc(t)}</code><div class="d">${d}</div><span class="s ready">▶ Ready · 5 min</span></a>`
+    : `<div class="lesson"><div class="n">LESSON ${n}</div><code>${esc(t)}</code><div class="d">${d}</div><span class="s soon">Coming soon</span></div>`).join('')}
+  </div>`).join('');
+</script>
+</body>
+</html>
