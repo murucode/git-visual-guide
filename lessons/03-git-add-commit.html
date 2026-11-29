@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>git add &amp; git commit — Git Visual Guide</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --line:#2c3850;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#f05133;
+    --work:#5b9cff; --stage:#f5b83d; --repo:#3ccf91;
+    --untracked:#ff6b6b; --modified:#ffa94d; --clean:#8a96ad;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--work)}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .badge{background:var(--accent);color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px}
+  header h1{font-size:22px;margin:0}
+  header .meta{color:var(--muted);font-size:14px;margin-left:auto}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  section{margin-bottom:36px}
+  h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  h2 .t{font-size:12px;color:var(--muted);font-weight:500;border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:.92em}
+
+  /* --- stage --- */
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .zone{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:260px;position:relative}
+  .zone h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .zone h3 .dot{width:10px;height:10px;border-radius:50%}
+  .zone .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .zone.work{border-top:3px solid var(--work)} .zone.work .dot{background:var(--work)}
+  .zone.stagez{border-top:3px solid var(--stage)} .zone.stagez .dot{background:var(--stage)}
+  .zone.repo{border-top:3px solid var(--repo)} .zone.repo .dot{background:var(--repo)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .zone.flash{animation:flash .8s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+  .card{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;will-change:transform}
+  .card .ic{font-size:16px}
+  .card .st{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .st.untracked{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .st.modified{background:rgba(255,169,77,.15);color:var(--modified)}
+  .st.staged{background:rgba(245,184,61,.15);color:var(--stage)}
+  .st.unmodified{background:rgba(138,150,173,.15);color:var(--clean)}
+  .card.in-stage{border-color:var(--stage)}
+  .card.pulse{animation:pulse 1s}
+  @keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.07);border-color:var(--modified)}}
+
+  .commit{border:1px solid var(--repo);background:rgba(60,207,145,.07);border-radius:10px;padding:10px 12px;position:relative}
+  .commit + .commit{margin-top:18px}
+  .commit + .commit::before{content:"";position:absolute;left:22px;top:-19px;height:18px;border-left:2px solid var(--repo)}
+  .commit .hdr{display:flex;align-items:center;gap:8px;font-size:13px}
+  .commit .hash{font-family:ui-monospace,Menlo,monospace;color:var(--repo);font-weight:700}
+  .commit .msg{color:var(--text)}
+  .commit .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .commit .chips .card{padding:3px 8px;font-size:12px;border-color:var(--repo)}
+  .commit .chips .card .st{display:none}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:auto}
+  .tag.head{background:var(--accent);color:#fff}
+  .tag.branch{background:var(--repo);color:#062;margin-left:4px}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* --- explanation + terminal --- */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .explain{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:170px}
+  .explain .stepno{color:var(--accent);font-weight:700;font-size:13px;margin-bottom:6px}
+  .explain .title{font-size:17px;font-weight:700;margin-bottom:6px}
+  .term{background:#0a0d14;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .term .bar{background:#141a27;padding:7px 12px;display:flex;gap:6px;align-items:center}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar span{color:var(--muted);font-size:12px;margin-left:8px}
+  .term pre{margin:0;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;height:190px;overflow:auto;white-space:pre-wrap}
+  .term .p{color:var(--repo)} .term .c{color:#fff} .term .o{color:var(--muted)} .term .r{color:var(--untracked)} .term .g{color:var(--repo)} .term .y{color:var(--stage)}
+  .cursor{display:inline-block;width:8px;height:15px;background:#fff;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots span{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+  .dots span.on{background:var(--accent)}
+  .hint{color:var(--muted);font-size:12px}
+
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .analogy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+  .analogy div{background:var(--panel2);border-radius:10px;padding:12px;font-size:14px}
+  .analogy b{display:block;margin-bottom:4px}
+  pre.code{background:#0a0d14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .q{margin-bottom:16px}
+  .q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .q button{text-align:left;font-weight:500}
+  .q button.right{border-color:var(--repo);background:rgba(60,207,145,.12)}
+  .q button.wrong{border-color:var(--untracked);background:rgba(255,107,107,.12)}
+  .q .fb{font-size:13px;margin-top:6px;color:var(--muted);min-height:1em}
+  footer{display:flex;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+  @media (max-width:800px){
+    .stage,.below,.analogy{grid-template-columns:1fr}
+    .zone{min-height:150px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Lesson 03</span>
+  <h1>git add &amp; git commit: the three areas</h1>
+  <span class="meta">⏱ about 5 minutes · Module 1: Basics · <a href="../index.html">All lessons</a></span>
+</header>
+
+<main>
+  <!-- 1. Concept -->
+  <section>
+    <h2>1. The big idea <span class="t">~1 min</span></h2>
+    <p>Git doesn't save every change straight away. A file passes through <b>three areas</b>, and you decide exactly what goes into each snapshot:</p>
+    <div class="analogy">
+      <div style="border-left:3px solid var(--work)"><b>📁 Working directory</b>Your desk. The files you are editing right now.</div>
+      <div style="border-left:3px solid var(--stage)"><b>📦 Staging area</b>A box you're packing. <code>git add</code> puts a file in the box.</div>
+      <div style="border-left:3px solid var(--repo)"><b>🗄️ Repository</b>The archive. <code>git commit</code> seals the box and stores it as a snapshot for good.</div>
+    </div>
+  </section>
+
+  <!-- 2. Animation -->
+  <section>
+    <h2>2. Watch it happen <span class="t">~2 min</span></h2>
+    <div class="stage" id="stage">
+      <div class="zone work" id="zWork"><h3><span class="dot"></span>Working directory</h3><div class="sub">files on your disk</div><div class="list" id="workList"></div></div>
+      <div class="zone stagez" id="zStage"><h3><span class="dot"></span>Staging area (index)</h3><div class="sub">what the next commit will contain</div><div class="list" id="stageList"></div></div>
+      <div class="zone repo" id="zRepo"><h3><span class="dot"></span>Repository (.git)</h3><div class="sub">saved snapshots (newest on top)</div><div class="list" id="repoList"></div></div>
+    </div>
+
+    <div class="below">
+      <div class="explain" id="explain"></div>
+      <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~/my-website</span></div><pre id="term"></pre></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">◀ Back</button>
+      <button id="next" class="primary">Next ▶</button>
+      <button id="play">▶ Auto-play</button>
+      <button id="restart">⟲ Restart</button>
+      <span class="hint">Tip: use the ← → arrow keys</span>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- 3. Try it -->
+  <section>
+    <h2>3. Try it yourself <span class="t">~1 min</span></h2>
+    <pre class="code">mkdir my-website &amp;&amp; cd my-website
+git init
+echo "&lt;p&gt;Hello&lt;/p&gt;" &gt; index.html
+git status                 # index.html is untracked (red)
+git add index.html         # move it to the staging area
+git status                 # now listed under "Changes to be committed" (green)
+git commit -m "Add homepage"
+git log --oneline          # your first snapshot!</pre>
+    <div class="box" style="margin-top:12px">
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>git add &lt;file&gt;</code></td><td>Stage one file</td></tr>
+        <tr><td><code>git add .</code></td><td>Stage every change in the current folder</td></tr>
+        <tr><td><code>git add -p</code></td><td>Pick changes piece by piece (great habit)</td></tr>
+        <tr><td><code>git commit -m "msg"</code></td><td>Save the staged snapshot with a message</td></tr>
+        <tr><td><code>git commit -am "msg"</code></td><td>Stage all <i>tracked</i> modified files and commit in one step</td></tr>
+        <tr><td><code>git restore --staged &lt;file&gt;</code></td><td>Take a file back out of the staging area</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Quiz -->
+  <section>
+    <h2>4. Quick check <span class="t">~1 min</span></h2>
+    <div class="box" id="quiz"></div>
+  </section>
+</main>
+
+<footer>
+  <a href="../index.html">← 02 · git status</a>
+  <a href="../index.html">04 · git log →</a>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const workList = $('workList'), stageList = $('stageList'), repoList = $('repoList');
+const DUR = 900;
+let work = {}, staged = {}, commits = 0, runToken = 0;
+
+/* ---------- building blocks ---------- */
+function makeCard(name, status){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<span class="ic">📄</span><span>${name}</span><span class="st ${status}">${status}</span>`;
+  return el;
+}
+function setStatus(el, status){
+  const s = el.querySelector('.st'); s.className = 'st ' + status; s.textContent = status;
+}
+function slideFrom(el, first, anim){
+  if(!anim) return;
+  const last = el.getBoundingClientRect();
+  el.animate([
+    {transform:`translate(${first.left-last.left}px,${first.top-last.top}px)`, opacity:.5},
+    {transform:'none', opacity:1}
+  ], {duration:DUR, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function flash(zoneId, anim){ if(!anim) return; const z=$(zoneId); z.classList.remove('flash'); void z.offsetWidth; z.classList.add('flash'); }
+function renderEmpty(){
+  [[stageList,'Empty — nothing staged'],[repoList,'No commits yet']].forEach(([l,t])=>{
+    let e = l.querySelector('.empty');
+    if(!l.querySelector('.card,.commit')){ if(!e){e=document.createElement('div');e.className='empty';e.textContent=t;l.appendChild(e);} }
+    else if(e) e.remove();
+  });
+}
+
+/* ---------- actions ---------- */
+function addWorkFile(name, status){ const c = makeCard(name,status); work[name]=c; workList.appendChild(c); }
+function gitAdd(name, anim){
+  const src = work[name];
+  const first = src.getBoundingClientRect();
+  let c = staged[name];
+  if(!c){ c = makeCard(name,'staged'); c.classList.add('in-stage'); staged[name]=c; }
+  stageList.querySelector('.empty')?.remove();
+  stageList.appendChild(c);
+  slideFrom(c, first, anim);
+  setStatus(src,'staged');
+  flash('zStage', anim);
+}
+function gitCommit(hash, msg, anim){
+  commits++;
+  repoList.querySelector('.empty')?.remove();
+  repoList.querySelectorAll('.tag').forEach(t=>t.remove());
+  const node = document.createElement('div');
+  node.className = 'commit';
+  node.innerHTML = `<div class="hdr"><span class="hash">${hash}</span><span class="msg">${msg}</span><span class="tag head">HEAD</span><span class="tag branch">main</span></div><div class="chips"></div>`;
+  repoList.prepend(node);
+  const chips = node.querySelector('.chips');
+  Object.entries(staged).forEach(([name, c])=>{
+    const first = c.getBoundingClientRect();
+    c.classList.remove('in-stage');
+    chips.appendChild(c);
+    slideFrom(c, first, anim);
+    setStatus(work[name],'unmodified');
+  });
+  staged = {};
+  if(anim) node.animate([{opacity:0, transform:'scale(.9)'},{opacity:1, transform:'none'}],{duration:500});
+  flash('zRepo', anim);
+}
+function edit(name, anim){
+  setStatus(work[name],'modified');
+  if(anim){ work[name].classList.remove('pulse'); void work[name].offsetWidth; work[name].classList.add('pulse'); }
+}
+
+/* ---------- the story ---------- */
+const steps = [
+  { title:'Start: two new files', cmd:'git status',
+    out:[['o','On branch main\nNo commits yet\n\nUntracked files:'],['r','\tindex.html\n\tstyle.css']],
+    text:'We created <code>index.html</code> and <code>style.css</code>. Git can see them but is <b>not tracking</b> them yet. That is why they show as <span style="color:var(--untracked)">untracked</span>.',
+    run(){} },
+  { title:'Stage the first file', cmd:'git add index.html', out:[],
+    text:'<code>git add</code> copies the file into the <b>staging area</b>. Think of it as putting it into the box for the next snapshot. Nothing is saved for good yet.',
+    run:a=>gitAdd('index.html',a) },
+  { title:'Stage the second file', cmd:'git add style.css', out:[],
+    text:'You can stage files one at a time, so <b>you choose</b> what goes into each commit. <code>git add .</code> would stage everything in one go.',
+    run:a=>gitAdd('style.css',a) },
+  { title:'Commit: seal the box', cmd:'git commit -m "Add homepage"',
+    out:[['o','[main (root-commit) a1b2c3d] Add homepage\n 2 files changed, 24 insertions(+)']],
+    text:'<code>git commit</code> takes <b>everything in the staging area</b> and stores it as a permanent snapshot with an ID (<code>a1b2c3d</code>). <span style="color:var(--accent)">HEAD</span> and <span style="color:var(--repo)">main</span> now point to it, and the working files are <span style="color:var(--clean)">unmodified</span>.',
+    run:a=>gitCommit('a1b2c3d','Add homepage',a) },
+  { title:'Edit a file', cmd:'echo "<h1>Welcome</h1>" >> index.html', out:[],
+    text:'We change <code>index.html</code>. Git notices it is now different from the last commit, so it shows as <span style="color:var(--modified)">modified</span>. The repository is untouched.',
+    run:a=>edit('index.html',a) },
+  { title:'Stage only what changed', cmd:'git add index.html', out:[],
+    text:'Only <code>index.html</code> goes into the staging area. <code>style.css</code> did not change, so there is nothing to stage for it.',
+    run:a=>gitAdd('index.html',a) },
+  { title:'Second commit', cmd:'git commit -m "Add welcome heading"',
+    out:[['o','[main e4f5g6h] Add welcome heading\n 1 file changed, 1 insertion(+)']],
+    text:'A new snapshot <code>e4f5g6h</code> is created. It points back to its <b>parent</b> <code>a1b2c3d</code>, which is how history forms a chain. HEAD and main move forward.',
+    run:a=>gitCommit('e4f5g6h','Add welcome heading',a) },
+  { title:'Look at the history', cmd:'git log --oneline',
+    out:[['y','e4f5g6h'],['o',' (HEAD -> main) Add welcome heading\n'],['y','a1b2c3d'],['o',' Add homepage']],
+    text:'🎉 That\'s the core loop of Git: <b>edit → add → commit</b>. Repeat it every time you finish a small, meaningful piece of work.',
+    run(){} },
+];
+
+/* ---------- rendering ---------- */
+let current = 0, timer = null;
+const term = $('term');
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function termLine(step, typed){
+  const cmd = typed===undefined ? step.cmd : step.cmd.slice(0,typed);
+  return `<span class="p">$</span> <span class="c">${esc(cmd)}</span>`;
+}
+function termOut(step){ return step.out.length ? '\n' + step.out.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('') : ''; }
+
+function go(i, anim=true){
+  current = Math.max(0, Math.min(steps.length-1, i));
+  const token = ++runToken;
+  // reset and replay previous steps instantly
+  workList.innerHTML = stageList.innerHTML = repoList.innerHTML = '';
+  work = {}; staged = {}; commits = 0;
+  addWorkFile('index.html','untracked'); addWorkFile('style.css','untracked');
+  for(let k=0;k<current;k++) steps[k].run(false);
+  renderEmpty();
+  steps[current].run(anim);
+  renderEmpty();
+
+  const s = steps[current];
+  $('explain').innerHTML = `<div class="stepno">STEP ${current+1} OF ${steps.length}</div><div class="title">${s.title}</div><p>${s.text}</p>`;
+  const history = steps.slice(0,current).map(st=>termLine(st)+termOut(st)).join('\n');
+  const prefix = history ? history + '\n' : '';
+  if(anim){
+    let n = 0;
+    const tick = () => {
+      if(token!==runToken) return;
+      term.innerHTML = prefix + termLine(s,n) + '<span class="cursor"></span>';
+      term.scrollTop = term.scrollHeight;
+      if(n < s.cmd.length){ n++; setTimeout(tick, 28); }
+      else setTimeout(()=>{ if(token===runToken){ term.innerHTML = prefix + termLine(s) + termOut(s) + '\n<span class="p">$</span> <span class="cursor"></span>'; term.scrollTop = term.scrollHeight; } }, 250);
+    };
+    tick();
+  } else {
+    term.innerHTML = prefix + termLine(s) + termOut(s) + '\n<span class="p">$</span> <span class="cursor"></span>';
+    term.scrollTop = term.scrollHeight;
+  }
+  $('prev').disabled = current===0;
+  $('next').disabled = current===steps.length-1;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k<=current));
+}
+
+steps.forEach((_,k)=>{ const d=document.createElement('span'); d.title='Step '+(k+1); d.onclick=()=>{stop();go(k);}; $('dots').appendChild(d); });
+function stop(){ clearInterval(timer); timer=null; $('play').textContent='▶ Auto-play'; }
+$('next').onclick = ()=>{ stop(); go(current+1); };
+$('prev').onclick = ()=>{ stop(); go(current-1, false); };
+$('restart').onclick = ()=>{ stop(); go(0); };
+$('play').onclick = ()=>{
+  if(timer){ stop(); return; }
+  if(current===steps.length-1) go(0);
+  $('play').textContent='⏸ Pause';
+  timer = setInterval(()=>{ if(current>=steps.length-1){ stop(); return; } go(current+1); }, 5000);
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ stop(); go(current+1); }
+  if(e.key==='ArrowLeft'){ stop(); go(current-1,false); }
+});
+go(0, false);
+
+/* ---------- quiz ---------- */
+const quiz = [
+  {q:'You edited three files but only want to save two of them in the next commit. What do you do?',
+   o:['git commit -a','git add the two files, then git commit','git commit the two file names directly'], a:1,
+   e:'Staging lets you choose exactly what goes into a commit. Add only the two files, then commit.'},
+  {q:'After git add, where does the change live?',
+   o:['Only in the working directory','In the staging area (and still in your working directory)','In the repository history'], a:1,
+   e:'git add copies the current version into the staging area. It isn\'t in history until you commit.'},
+  {q:'What does HEAD point to right after a commit?',
+   o:['The new commit you just made','The first commit in the repo','The staging area'], a:0,
+   e:'HEAD follows your current branch, which moves forward to the newest commit.'},
+];
+$('quiz').innerHTML = quiz.map((x,i)=>`<div class="q"><b>${i+1}. ${x.q}</b><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const i=+b.dataset.q, j=+b.dataset.o, x=quiz[i];
+  b.parentElement.querySelectorAll('button').forEach(btn=>btn.classList.remove('right','wrong'));
+  b.classList.add(j===x.a?'right':'wrong');
+  $('fb'+i).textContent = (j===x.a?'✅ Correct. ':'❌ Not quite. ') + x.e;
+});
+</script>
+</body>
+</html>
