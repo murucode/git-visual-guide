@@ -23,7 +23,16 @@ git-visual-guide/
 │   ├── 02-git-config.html
 │   ├── 03-git-status.html
 │   ├── 04-git-add-commit.html    # Sample lesson (use it as the template)
-│   └── 05-git-log.html
+│   ├── 04a-signed-commits.html
+│   ├── 05-git-log.html
+│   ├── 06-git-diff.html
+│   ├── 07-gitignore.html
+│   ├── 08-git-branch.html
+│   ├── 09-git-switch.html
+│   ├── 10-git-merge.html
+│   ├── 11-merge-conflicts.html
+│   ├── 12-git-rebase.html
+│   └── 13-git-rebase-interactive.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```

@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.gitignore — Git Visual Guide</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --line:#2c3850;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#f05133;
+    --work:#5b9cff; --stage:#f5b83d; --repo:#3ccf91;
+    --untracked:#ff6b6b; --modified:#ffa94d; --clean:#8a96ad;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--work)}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .badge{background:var(--accent);color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px}
+  header h1{font-size:22px;margin:0}
+  header .meta{color:var(--muted);font-size:14px;margin-left:auto}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  section{margin-bottom:36px}
+  h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  h2 .t{font-size:12px;color:var(--muted);font-weight:500;border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:.92em}
+
+  /* --- stage --- */
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .zone{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:260px;position:relative}
+  .zone h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .zone h3 .dot{width:10px;height:10px;border-radius:50%}
+  .zone .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .zone.work{border-top:3px solid var(--work)} .zone.work .dot{background:var(--work)}
+  .zone.stagez{border-top:3px solid var(--stage)} .zone.stagez .dot{background:var(--stage)}
+  .zone.repo{border-top:3px solid var(--repo)} .zone.repo .dot{background:var(--repo)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .zone.flash{animation:flash .8s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+  .card{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;will-change:transform}
+  .card .ic{font-size:16px}
+  .card .st{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .st.untracked{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .st.modified{background:rgba(255,169,77,.15);color:var(--modified)}
+  .st.staged{background:rgba(245,184,61,.15);color:var(--stage)}
+  .st.unmodified{background:rgba(138,150,173,.15);color:var(--clean)}
+  .card.in-stage{border-color:var(--stage)}
+  .card.pulse{animation:pulse 1s}
+  @keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.07);border-color:var(--modified)}}
+
+  .commit{border:1px solid var(--repo);background:rgba(60,207,145,.07);border-radius:10px;padding:10px 12px;position:relative}
+  .commit + .commit{margin-top:18px}
+  .commit + .commit::before{content:"";position:absolute;left:22px;top:-19px;height:18px;border-left:2px solid var(--repo)}
+  .commit .hdr{display:flex;align-items:center;gap:8px;font-size:13px}
+  .commit .hash{font-family:ui-monospace,Menlo,monospace;color:var(--repo);font-weight:700}
+  .commit .msg{color:var(--text)}
+  .commit .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .commit .chips .card{padding:3px 8px;font-size:12px;border-color:var(--repo)}
+  .commit .chips .card .st{display:none}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:auto}
+  .tag.head{background:var(--accent);color:#fff}
+  .tag.branch{background:var(--repo);color:#062;margin-left:4px}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* --- explanation + terminal --- */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .explain{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:170px}
+  .explain .stepno{color:var(--accent);font-weight:700;font-size:13px;margin-bottom:6px}
+  .explain .title{font-size:17px;font-weight:700;margin-bottom:6px}
+  .term{background:#0a0d14;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .term .bar{background:#141a27;padding:7px 12px;display:flex;gap:6px;align-items:center}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar span{color:var(--muted);font-size:12px;margin-left:8px}
+  .term pre{margin:0;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;height:190px;overflow:auto;white-space:pre-wrap}
+  .term .p{color:var(--repo)} .term .c{color:#fff} .term .o{color:var(--muted)} .term .r{color:var(--untracked)} .term .g{color:var(--repo)} .term .y{color:var(--stage)}
+  .cursor{display:inline-block;width:8px;height:15px;background:#fff;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots span{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+  .dots span.on{background:var(--accent)}
+  .hint{color:var(--muted);font-size:12px}
+
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .analogy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+  .analogy div{background:var(--panel2);border-radius:10px;padding:12px;font-size:14px}
+  .analogy b{display:block;margin-bottom:4px}
+  pre.code{background:#0a0d14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .q{margin-bottom:16px}
+  .q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .q button{text-align:left;font-weight:500}
+  .q button.right{border-color:var(--repo);background:rgba(60,207,145,.12)}
+  .q button.wrong{border-color:var(--untracked);background:rgba(255,107,107,.12)}
+  .q .fb{font-size:13px;margin-top:6px;color:var(--muted);min-height:1em}
+  footer{display:flex;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+  @media (max-width:800px){
+    .stage,.below,.analogy{grid-template-columns:1fr}
+    .zone{min-height:150px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* --- shared by lessons 01, 02, 03, 05 --- */
+  .hl{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(240,81,51,.22)}
+  .dim{opacity:.28}
+  .node,.gitem,.card,.zone{transition:opacity .3s,box-shadow .3s,border-color .3s}
+  .analogy.four{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:800px){ .analogy.four{grid-template-columns:1fr 1fr} }
+  /* --- scene: zones and commit graph --- */
+  .stage.n2{grid-template-columns:1fr 1fr} .stage.n1{grid-template-columns:1fr}
+  .stage .zone{min-height:200px;min-width:0}
+  .zone.gitz{border-top:3px solid var(--accent)} .zone.gitz .dot{background:var(--accent)}
+  .zone pre{margin:0;background:#0a0d14;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+  pre .o{color:var(--muted)} pre .r{color:var(--untracked)} pre .g{color:var(--repo)} pre .y{color:var(--stage)} pre .w{color:#fff}
+  .st.ignored{background:rgba(147,160,184,.15);color:var(--muted)}
+  .st.ok{background:rgba(60,207,145,.15);color:var(--repo)}
+  .st.conflict{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .graphbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;margin-bottom:14px}
+  .graph{position:relative}
+  .graph svg{position:absolute;left:0;top:0} .graph line{stroke:var(--repo);stroke-width:2}
+  .gn{position:absolute;width:128px;height:50px;border:1px solid var(--repo);background:#17262a;border-radius:10px;padding:5px 8px;font-size:11.5px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .gn b{display:block;font-family:ui-monospace,Menlo,monospace;color:var(--repo)}
+  .gn.ghost{opacity:.35;border-style:dashed}
+  .refs{position:absolute;width:150px;display:flex;flex-wrap:wrap;gap:3px}
+  .refs .tag{margin:0;white-space:nowrap}
+  @media (max-width:800px){ .stage.n2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Lesson 07</span>
+  <h1>.gitignore: keep files out of Git</h1>
+  <span class="meta">⏱ about 5 minutes · Module 1: Basics · <a href="../index.html">All lessons</a></span>
+</header>
+
+<main>
+  <!-- 1. Concept -->
+  <section>
+    <h2>1. The big idea <span class="t">~1 min</span></h2>
+    <p>Lesson 06 left a clean working tree. Some files should never be committed: passwords and keys, log files, build output, and system files such as <code>.DS_Store</code>. List their names in a file called <code>.gitignore</code> and Git stops offering to add them.</p>
+    <div class="analogy">
+      <div style="border-left:3px solid var(--untracked)"><b>🔒 Secrets</b><code>.env</code> files with passwords or API keys.</div>
+      <div style="border-left:3px solid var(--clean)"><b>🗑️ Noise</b>Logs, caches and system files.</div>
+      <div style="border-left:3px solid var(--repo)"><b>🏗️ Generated files</b>Anything you can rebuild, such as <code>node_modules/</code>.</div>
+    </div>
+  </section>
+
+  <!-- 2. Animation -->
+  <section>
+    <h2>2. Watch it happen <span class="t">~2 min</span></h2>
+    <div class="stage" id="stage"></div>
+
+    <div class="below">
+      <div class="explain" id="explain"></div>
+      <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~/my-website</span></div><pre id="term"></pre></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">◀ Back</button>
+      <button id="next" class="primary">Next ▶</button>
+      <button id="play">▶ Auto-play</button>
+      <button id="restart">⟲ Restart</button>
+      <span class="hint">Tip: use the ← → arrow keys</span>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- 3. Try it -->
+  <section>
+    <h2>3. Try it yourself <span class="t">~1 min</span></h2>
+    <pre class="code">cd my-website
+echo "API_KEY=test123" &gt; .env
+echo "page loaded" &gt; debug.log
+git status                        # both are offered
+printf ".env\n*.log\n.DS_Store\n" &gt; .gitignore
+git status                        # only .gitignore
+git check-ignore -v debug.log
+git add . &amp;&amp; git commit -m "Ignore secrets and logs"</pre>
+    <div class="box" style="margin-top:12px"><b>⚠️ Ignoring does not remove</b><p style="margin-top:6px">A file that is already tracked stays tracked. Run <code>git rm --cached &lt;file&gt;</code> and commit. If a secret was ever committed and pushed, change the secret: it is still in the history.</p></div>
+    <div class="box" style="margin-top:12px">
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>*.log</code></td><td>Any file ending in .log</td></tr>
+        <tr><td><code>node_modules/</code></td><td>A whole folder</td></tr>
+        <tr><td><code>!keep.log</code></td><td>Exception: do not ignore this one</td></tr>
+        <tr><td><code>git check-ignore -v &lt;file&gt;</code></td><td>Show which rule ignores a file</td></tr>
+        <tr><td><code>git rm --cached &lt;file&gt;</code></td><td>Stop tracking a file but keep it on disk</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Quiz -->
+  <section>
+    <h2>4. Quick check <span class="t">~1 min</span></h2>
+    <div class="box" id="quiz"></div>
+  </section>
+</main>
+
+<footer>
+  <a href="06-git-diff.html">← 06 · git diff</a>
+  <a href="08-git-branch.html">08 · git branch →</a>
+</footer>
+
+<script>
+const quiz = [
+ {
+  "q": "A file is already committed, then you add it to .gitignore. What happens to later edits?",
+  "o": [
+   "Git still tracks them",
+   "Git ignores them",
+   "The file is deleted"
+  ],
+  "a": 0,
+  "e": ".gitignore only affects untracked files."
+ },
+ {
+  "q": "Which pattern ignores every .log file?",
+  "o": [
+   "log/",
+   "*.log",
+   ".log*"
+  ],
+  "a": 1,
+  "e": "* matches any name."
+ },
+ {
+  "q": "Should you commit .gitignore itself?",
+  "o": [
+   "No, it is private",
+   "Yes, so everyone shares the rules",
+   "Only once a year"
+  ],
+  "a": 1,
+  "e": "It is part of the project."
+ }
+];
+const STORY = [
+ {
+  "title": "A secret appears",
+  "cmd": "echo \"API_KEY=test123\" > .env",
+  "out": [],
+  "text": "Many projects keep passwords and keys in a <code>.env<\/code> file.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "text",
+       "No rules yet"
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "And a log file",
+  "cmd": "echo \"page loaded\" > debug.log",
+  "out": [],
+  "text": "Programs write logs that nobody wants in history.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "debug.log",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "text",
+       "No rules yet"
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Git offers to add both",
+  "cmd": "git status",
+  "out": [
+   [
+    "o",
+    "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n"
+   ],
+   [
+    "r",
+    "\t.env\n\tdebug.log"
+   ],
+   [
+    "o",
+    "\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+   ]
+  ],
+  "text": "A quick <code>git add .<\/code> now would commit your secret.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "debug.log",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "text",
+       "No rules yet"
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Write the rules",
+  "cmd": "printf \".env\\n*.log\\n.DS_Store\\n\" > .gitignore",
+  "out": [],
+  "text": "One pattern per line. <code>*.log<\/code> matches every file ending in <code>.log<\/code>.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "debug.log",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       ".gitignore",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "code",
+       [
+        [
+         "w",
+         ".env"
+        ],
+        [
+         "w",
+         "*.log"
+        ],
+        [
+         "w",
+         ".DS_Store"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "The noise is gone",
+  "cmd": "git status",
+  "out": [
+   [
+    "o",
+    "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n"
+   ],
+   [
+    "r",
+    "\t.gitignore"
+   ],
+   [
+    "o",
+    "\n\nnothing added to commit but untracked files present (use \"git add\" to track)"
+   ]
+  ],
+  "text": "Only <code>.gitignore<\/code> itself is offered. The ignored files are still on your disk.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "debug.log",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       ".gitignore",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "code",
+       [
+        [
+         "w",
+         ".env"
+        ],
+        [
+         "w",
+         "*.log"
+        ],
+        [
+         "w",
+         ".DS_Store"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Why is it ignored?",
+  "cmd": "git check-ignore -v debug.log",
+  "out": [
+   [
+    "o",
+    ".gitignore:2:*.log\tdebug.log"
+   ]
+  ],
+  "text": "<code>check-ignore -v<\/code> names the file, line and pattern that matched.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "debug.log",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       ".gitignore",
+       "untracked",
+       "untracked"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "code",
+       [
+        [
+         "w",
+         ".env"
+        ],
+        [
+         "w",
+         "*.log"
+        ],
+        [
+         "w",
+         ".DS_Store"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Commit the rules",
+  "cmd": "git add . && git commit -m \"Ignore secrets and logs\"",
+  "out": [
+   [
+    "o",
+    "[main c2e4f6a] Ignore secrets and logs\n 1 file changed, 3 insertions(+)\n create mode 100644 .gitignore"
+   ]
+  ],
+  "text": "<code>git add .<\/code> is now safe. Commit <code>.gitignore<\/code> so everyone on the project gets the same rules.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "debug.log",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "code",
+       [
+        [
+         "w",
+         ".env"
+        ],
+        [
+         "w",
+         "*.log"
+        ],
+        [
+         "w",
+         ".DS_Store"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       ".gitignore",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Clean again",
+  "cmd": "git status",
+  "out": [
+   [
+    "o",
+    "On branch main\nnothing to commit, working tree clean"
+   ]
+  ],
+  "text": "🎉 Ignored files do not count as changes.",
+  "scene": {
+   "z": [
+    {
+     "t": "📁 Working directory",
+     "s": "files on disk",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       ".env",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "debug.log",
+       "ignored",
+       "ignored"
+      ],
+      [
+       "file",
+       "index.html",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "style.css",
+       "unmodified",
+       "unmodified"
+      ],
+      [
+       "file",
+       "about.html",
+       "unmodified",
+       "unmodified"
+      ]
+     ]
+    },
+    {
+     "t": "🚧 The filter",
+     "s": ".gitignore",
+     "k": "stagez",
+     "items": [
+      [
+       "code",
+       [
+        [
+         "w",
+         ".env"
+        ],
+        [
+         "w",
+         "*.log"
+        ],
+        [
+         "w",
+         ".DS_Store"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "t": "🗄️ Repository",
+     "s": "what Git keeps",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "index.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "style.css",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       "about.html",
+       "committed",
+       "ok"
+      ],
+      [
+       "file",
+       ".gitignore",
+       "committed",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+];
+
+let prev = null;
+const W = 160, H = 100;
+function reset(){ prev = null; }
+function draw(s, anim){
+  const old = prev; prev = s;
+  if(s.g) drawGraph(s.g, old && old.g, anim);
+  const stage = document.getElementById('stage');
+  stage.className = 'stage n' + s.z.length;
+  stage.innerHTML = '';
+  s.z.forEach((z,i)=>{
+    const d = document.createElement('div');
+    d.className = 'zone ' + z.k;
+    d.innerHTML = `<h3><span class="dot"></span>${z.t}</h3><div class="sub">${z.s}</div><div class="list"></div>`;
+    const list = d.querySelector('.list');
+    z.items.forEach(it=>{
+      let el;
+      if(it[0]==='file'){ el = makeCard(it[1], it[3]); el.querySelector('.st').textContent = it[2]; }
+      else if(it[0]==='code'){ el = document.createElement('pre'); el.innerHTML = it[1].map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n'); }
+      else { el = document.createElement('div'); el.className = 'empty'; el.textContent = it[1]; }
+      list.appendChild(el);
+      const was = old && old.z[i] && old.z[i].items.some(o=>JSON.stringify(o)===JSON.stringify(it));
+      if(!was) popIn(el, anim);
+    });
+    stage.appendChild(d);
+    if(!old || !old.z[i] || JSON.stringify(old.z[i])!==JSON.stringify(z)) flash(d, anim);
+  });
+}
+function drawGraph(g, old, anim){
+  const box = document.getElementById('graph');
+  const at = {}; g.c.forEach(c=>at[c[0]] = {x:c[1]*W, y:c[2]*H});
+  const w = Math.max(...g.c.map(c=>c[1]))*W + 156, h = Math.max(...g.c.map(c=>c[2]))*H + 96;
+  box.style.width = w+'px'; box.style.height = h+'px';
+  let lines = '';
+  g.c.forEach(c=>c[4].forEach(p=>{ lines += `<line x1="${at[p].x+128}" y1="${at[p].y+25}" x2="${at[c[0]].x}" y2="${at[c[0]].y+25}"/>`; }));
+  box.innerHTML = `<svg width="${w}" height="${h}">${lines}</svg>`;
+  g.c.forEach(([id,x,y,msg,parents,ghost])=>{
+    const n = document.createElement('div');
+    n.className = 'gn' + (ghost?' ghost':''); n.title = msg;
+    n.style.left = at[id].x+'px'; n.style.top = at[id].y+'px';
+    n.innerHTML = `<b>${id}</b>${esc(msg)}`;
+    box.appendChild(n);
+    if(old && !old.c.some(o=>o[0]===id)) popIn(n, anim, 150);
+    const names = Object.keys(g.r).filter(r=>g.r[r]===id);
+    if(names.length){
+      const l = document.createElement('div'); l.className = 'refs';
+      l.style.left = at[id].x+'px'; l.style.top = (at[id].y+55)+'px';
+      l.innerHTML = names.map(r=>(r===g.head?'<span class="tag head">HEAD</span>':'')+`<span class="tag branch">${r}</span>`).join('');
+      box.appendChild(l);
+      if(old && names.some(r=>old.r[r]!==id || (r===g.head)!==(r===old.head))) popIn(l, anim, 300);
+    }
+  });
+  box.parentElement.scrollLeft = w;
+}
+
+const steps = STORY.map(x=>({ ...x, run: a=>draw(x.scene, a) }));
+/* ---------- lesson player (same in every lesson) ---------- */
+const $ = id => document.getElementById(id);
+const DUR = 900;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function makeCard(name, status, icon='📄'){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<span class="ic">${icon}</span><span>${esc(name)}</span><span class="st ${status}">${status}</span>`;
+  return el;
+}
+function setStatus(el, status){ const s = el.querySelector('.st'); s.className = 'st ' + status; s.textContent = status; }
+function slideFrom(el, first, anim){
+  if(!anim || !first) return;
+  const last = el.getBoundingClientRect();
+  el.animate([
+    {transform:`translate(${first.left-last.left}px,${first.top-last.top}px)`, opacity:.5},
+    {transform:'none', opacity:1}
+  ], {duration:DUR, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function popIn(el, anim, delay=0){
+  if(anim) el.animate([{opacity:0, transform:'scale(.85)'},{opacity:1, transform:'none'}],{duration:450, delay, fill:'backwards', easing:'ease-out'});
+}
+function flash(el, anim){ if(!anim) return; if(typeof el==='string') el=$(el); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function pulse(el, anim){ if(!anim) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function mark(...els){ els.forEach(e=>e && e.classList.add('hl')); }
+function emptyNote(list, text){
+  const e = list.querySelector(':scope > .empty');
+  const has = list.querySelector('.card,.commit,.node,.gitem');
+  if(!has && !e){ const d=document.createElement('div'); d.className='empty'; d.textContent=text; list.appendChild(d); }
+  else if(has && e) e.remove();
+}
+
+let current = 0, timer = null, runToken = 0;
+const term = $('term');
+function termLine(step, typed){
+  const cmd = typed===undefined ? step.cmd : step.cmd.slice(0,typed);
+  return `<span class="p">$</span> <span class="c">${esc(cmd)}</span>`;
+}
+function termOut(step){ return step.out.length ? '\n' + step.out.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('') : ''; }
+function hook(name){ if(typeof window[name]==='function') window[name](); }
+
+function go(i, anim=true){
+  current = Math.max(0, Math.min(steps.length-1, i));
+  const token = ++runToken;
+  // rebuild the scene, replay earlier steps instantly, then animate this one
+  reset();
+  for(let k=0;k<current;k++) steps[k].run(false);
+  document.querySelectorAll('.hl,.dim').forEach(e=>e.classList.remove('hl','dim'));
+  hook('refresh');
+  steps[current].run(anim);
+  hook('refresh');
+
+  const s = steps[current];
+  $('explain').innerHTML = `<div class="stepno">STEP ${current+1} OF ${steps.length}</div><div class="title">${s.title}</div><p>${s.text}</p>`;
+  const history = steps.slice(0,current).map(st=>termLine(st)+termOut(st)).join('\n');
+  const prefix = history ? history + '\n' : '';
+  const done = () => { term.innerHTML = prefix + termLine(s) + termOut(s) + '\n<span class="p">$</span> <span class="cursor"></span>'; term.scrollTop = term.scrollHeight; };
+  if(anim){
+    let n = 0;
+    const tick = () => {
+      if(token!==runToken) return;
+      term.innerHTML = prefix + termLine(s,n) + '<span class="cursor"></span>';
+      term.scrollTop = term.scrollHeight;
+      if(n < s.cmd.length){ n++; setTimeout(tick, 28); }
+      else setTimeout(()=>{ if(token===runToken) done(); }, 250);
+    };
+    tick();
+  } else done();
+  $('prev').disabled = current===0;
+  $('next').disabled = current===steps.length-1;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k<=current));
+}
+
+steps.forEach((_,k)=>{ const d=document.createElement('span'); d.title='Step '+(k+1); d.onclick=()=>{stop();go(k);}; $('dots').appendChild(d); });
+function stop(){ clearInterval(timer); timer=null; $('play').textContent='▶ Auto-play'; }
+$('next').onclick = ()=>{ stop(); go(current+1); };
+$('prev').onclick = ()=>{ stop(); go(current-1, false); };
+$('restart').onclick = ()=>{ stop(); go(0); };
+$('play').onclick = ()=>{
+  if(timer){ stop(); return; }
+  if(current===steps.length-1) go(0);
+  $('play').textContent='⏸ Pause';
+  timer = setInterval(()=>{ if(current>=steps.length-1){ stop(); return; } go(current+1); }, 5000);
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ stop(); go(current+1); }
+  if(e.key==='ArrowLeft'){ stop(); go(current-1,false); }
+});
+go(0, false);
+
+/* ---------- quiz ---------- */
+$('quiz').innerHTML = quiz.map((x,i)=>`<div class="q"><b>${i+1}. ${x.q}</b><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const i=+b.dataset.q, j=+b.dataset.o, x=quiz[i];
+  b.parentElement.querySelectorAll('button').forEach(btn=>btn.classList.remove('right','wrong'));
+  b.classList.add(j===x.a?'right':'wrong');
+  $('fb'+i).textContent = (j===x.a?'✅ Correct. ':'❌ Not quite. ') + x.e;
+});
+
+</script>
+</body>
+</html>

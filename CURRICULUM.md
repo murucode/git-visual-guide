@@ -9,20 +9,20 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 | 02 | `git config` | Global and repository settings stack; the closest one wins | ✅ |
 | 03 | `git status` | Files light up red / orange / green by state | ✅ |
 | 04 | `git add` & `git commit` | Files flow from working dir → staging → repo | ✅ |
-| 04A | Signed commits (advanced) | A key stamps a seal on a commit; the seal is checked and marked Verified | ⬜ |
+| 04A | Signed commits (advanced) | A key stamps a seal on a commit; the seal is checked and marked Verified | ✅ |
 | 05 | `git log` | A commit chain grows; HEAD moves along it | ✅ |
-| 06 | `git diff` | Two file versions side by side, with lines highlighted | ⬜ |
-| 07 | `.gitignore` | Files bounce off a "filter" before reaching staging | ⬜ |
+| 06 | `git diff` | Two file versions side by side, with lines highlighted | ✅ |
+| 07 | `.gitignore` | Files bounce off a "filter" before reaching staging | ✅ |
 
 ## Module 2 · Branching
 | # | Topic | Animation idea | Status |
 |---|---|---|---|
-| 08 | `git branch` | A label is added to a commit (branches are just pointers) | ⬜ |
-| 09 | `git switch` / `checkout` | HEAD jumps between labels; the working dir changes | ⬜ |
-| 10 | `git merge` | Fast-forward slide vs. a new merge commit | ⬜ |
-| 11 | Merge conflicts | Two edits collide on the same line; resolve step by step | ⬜ |
-| 12 | `git rebase` | Commits are lifted and replayed onto a new base; when to merge instead. One-line rule: only rebase commits nobody else has | ⬜ |
-| 13 | `git rebase -i` | A to-do list of commits is squashed, reworded and reordered | ⬜ |
+| 08 | `git branch` | A label is added to a commit (branches are just pointers) | ✅ |
+| 09 | `git switch` / `checkout` | HEAD jumps between labels; the working dir changes | ✅ |
+| 10 | `git merge` | Fast-forward slide vs. a new merge commit | ✅ |
+| 11 | Merge conflicts | Two edits collide on the same line; resolve step by step | ✅ |
+| 12 | `git rebase` | Commits are lifted and replayed onto a new base; when to merge instead. One-line rule: only rebase commits nobody else has | ✅ |
+| 13 | `git rebase -i` | A to-do list of commits is squashed, reworded and reordered | ✅ |
 
 ## Module 3 · Undoing things
 | # | Topic | Animation idea | Status |
