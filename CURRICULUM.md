@@ -27,11 +27,11 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 ## Module 3 · Undoing things
 | # | Topic | Animation idea | Status |
 |---|---|---|---|
-| 14 | `git restore` | A change is pulled back from staging / working dir | ⬜ |
-| 15 | `git reset` | soft / mixed / hard shown as 3 side-by-side lanes | ⬜ |
-| 16 | `git revert` | A new "opposite" commit is added | ⬜ |
-| 17 | `git stash` | Changes go into a drawer, then come back out | ⬜ |
-| 18 | `git reflog` | "Deleted" commits reappear from the log of HEAD moves | ⬜ |
+| 14 | `git restore` | A change is pulled back from staging / working dir | ✅ |
+| 15 | `git reset` | soft / mixed / hard shown as 3 side-by-side lanes | ✅ |
+| 16 | `git revert` | A new "opposite" commit is added | ✅ |
+| 17 | `git stash` | Changes go into a drawer, then come back out | ✅ |
+| 18 | `git reflog` | "Deleted" commits reappear from the log of HEAD moves | ✅ |
 
 ## Module 4 · Remotes
 | # | Topic | Animation idea | Status |

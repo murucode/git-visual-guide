@@ -32,7 +32,12 @@ git-visual-guide/
 │   ├── 10-git-merge.html
 │   ├── 11-merge-conflicts.html
 │   ├── 12-git-rebase.html
-│   └── 13-git-rebase-interactive.html
+│   ├── 13-git-rebase-interactive.html
+│   ├── 14-git-restore.html
+│   ├── 15-git-reset.html
+│   ├── 16-git-revert.html
+│   ├── 17-git-stash.html
+│   └── 18-git-reflog.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```
