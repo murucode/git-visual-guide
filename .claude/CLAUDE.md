@@ -1,4 +1,4 @@
-- Start new lessons by copying `lessons/04-git-add-commit.html` to `lessons/NN-command-name.html`.
-- Add each new lesson's file path as the 4th item of its entry in `index.html`.
 - Keep each lesson one self-contained HTML file with no build step or dependencies.
-- After adding a lesson, commit and push so the site updates automatically.
+- Lessons form one continuous story: each starts where the previous one ended. After editing a lesson, check the lessons after it.
+- To add a lesson, use the `new-lesson` skill.
+- Commit and push only when I ask.
