@@ -42,7 +42,11 @@ git-visual-guide/
 │   ├── 20-git-remote.html
 │   ├── 21-git-push.html
 │   ├── 22-git-fetch-pull.html
-│   └── 23-tracking-branches.html
+│   ├── 23-tracking-branches.html
+│   ├── 24-git-cherry-pick.html
+│   ├── 25-git-tag.html
+│   ├── 26-git-bisect.html
+│   └── 27-git-blame.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```

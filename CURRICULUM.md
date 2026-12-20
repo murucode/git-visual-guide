@@ -45,10 +45,10 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 ## Module 5 · Power tools
 | # | Topic | Animation idea | Status |
 |---|---|---|---|
-| 24 | `git cherry-pick` | One commit is copied across branches | ⬜ |
-| 25 | `git tag` | A fixed flag (v1.0) is pinned to a commit | ⬜ |
-| 26 | `git bisect` | Binary search halves the commit range | ⬜ |
-| 27 | `git blame` | Each line shows its author and commit | ⬜ |
+| 24 | `git cherry-pick` | One commit is copied across branches | ✅ |
+| 25 | `git tag` | A fixed flag (v1.0) is pinned to a commit | ✅ |
+| 26 | `git bisect` | Binary search halves the commit range | ✅ |
+| 27 | `git blame` | Each line shows its author and commit | ✅ |
 
 ## Module 6 · GitHub
 | # | Topic | Animation idea | Status |
