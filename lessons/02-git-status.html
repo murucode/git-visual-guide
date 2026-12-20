@@ -140,12 +140,12 @@
   <!-- 1. Concept -->
   <section>
     <h2>1. The big idea <span class="t">~1 min</span></h2>
-    <p>Every file in a repository is in one of <b>four states</b>. <code>git status</code> is the dashboard that tells you which state each file is in. It never changes anything, so you can run it as often as you like.</p>
+    <p>We carry on from lesson 01: <code>my-website</code> is a repository with no commits yet, holding one new file, <code>index.html</code>. Every file in a repository is in one of <b>four states</b>. <code>git status</code> is the dashboard that tells you which state each file is in. It never changes anything, so you can run it as often as you like.</p>
     <div class="analogy four">
       <div style="border-left:3px solid var(--untracked)"><b>🔴 Untracked</b>A new file Git has never saved. Git sees it but ignores it.</div>
       <div style="border-left:3px solid var(--modified)"><b>🟠 Modified</b>Changed since the last commit, but not staged yet.</div>
       <div style="border-left:3px solid var(--stage)"><b>📦 Staged</b>In the box: it will go into the next commit.</div>
-      <div style="border-left:3px solid var(--repo)"><b>✅ Unmodified</b>Exactly the same as the last commit. Nothing to do.</div>
+      <div style="border-left:3px solid var(--repo)"><b>✅ Unmodified</b>Exactly the same as the last commit. You get here with your first commit, in lesson 03.</div>
     </div>
   </section>
 
@@ -158,7 +158,7 @@
       <div class="zone ls" id="zS"><h3><span class="dot"></span>Staged</h3><div class="sub">in the next commit</div><div class="list" id="lS"></div></div>
       <div class="zone lc" id="zC"><h3><span class="dot"></span>Unmodified</h3><div class="sub">same as last commit</div><div class="list" id="lC"></div></div>
     </div>
-    <div class="flow"><span>edit a file → Modified</span><span>git add → Staged</span><span>git commit → Unmodified</span></div>
+    <div class="flow"><span>edit a file → Modified</span><span>git add → Staged</span><span>git commit → Unmodified (lesson 03)</span></div>
 
     <div class="below">
       <div class="explain" id="explain"></div>
@@ -178,14 +178,15 @@
   <!-- 3. Try it -->
   <section>
     <h2>3. Try it yourself <span class="t">~1 min</span></h2>
-    <pre class="code">cd my-website                         # a repository with at least one commit
-git status                            # working tree clean
-echo "&lt;p&gt;About us&lt;/p&gt;" &gt; about.html
-echo "footer{color:gray}" &gt;&gt; style.css
-git status                            # one untracked, one modified
-git add about.html
-git status                            # one staged, one still not staged
-git status -s                         # the same thing in short form</pre>
+    <pre class="code">cd my-website                         # the folder from lesson 01
+git status                            # index.html is untracked
+echo "body{color:navy}" &gt; style.css
+git add index.html
+git status                            # one staged, one untracked
+echo "&lt;p&gt;My first site&lt;/p&gt;" &gt;&gt; index.html
+git status                            # index.html is now staged AND modified
+git status -s                         # the same thing in short form
+git add index.html                    # stage the newest version. Keep this for lesson 03</pre>
     <div class="box" style="margin-top:12px">
       <table>
         <tr><th>Command / code</th><th>Meaning</th></tr>
@@ -195,7 +196,7 @@ git status -s                         # the same thing in short form</pre>
         <tr><td><code>??</code></td><td>Untracked file</td></tr>
         <tr><td><code>A&nbsp;</code> / <code>M&nbsp;</code> (left column)</td><td>Staged: a new file / a change, ready to commit</td></tr>
         <tr><td><code>&nbsp;M</code> (right column)</td><td>Modified but not staged</td></tr>
-        <tr><td><code>MM</code></td><td>Staged, then edited again: part is staged, the newest edit isn't</td></tr>
+        <tr><td><code>AM</code> / <code>MM</code></td><td>Staged, then edited again: part is staged, the newest edit isn't</td></tr>
         <tr><td><code>&nbsp;D</code> / <code>D&nbsp;</code></td><td>Deleted (not staged / staged)</td></tr>
       </table>
     </div>
@@ -223,8 +224,7 @@ let cards = {};
 function reset(){
   Object.values(lanes).forEach(l=>l.innerHTML='');
   cards = {};
-  move('index.html','unmodified',false);
-  move('style.css','unmodified',false);
+  move('index.html','untracked',false);
 }
 function refresh(){ Object.values(lanes).forEach(l=>emptyNote(l,'—')); }
 function move(name, state, anim){
@@ -238,49 +238,51 @@ function move(name, state, anim){
 }
 function show(...states){ states.forEach(s=>mark(zones[s])); }
 
+const HEAD_LINES = 'On branch main\n\nNo commits yet\n\n';
+const STAGED_HEAD = 'Changes to be committed:\n  (use "git rm --cached <file>..." to unstage)\n';
+const UNTRACKED_HEAD = 'Untracked files:\n  (use "git add <file>..." to include in what will be committed)\n';
+/* index.html can sit in two lanes at once: the staged copy and a newer edit */
+function editStaged(anim){ cards['edit'] = makeCard('index.html','modified'); lanes.modified.querySelector(':scope > .empty')?.remove(); lanes.modified.appendChild(cards['edit']); if(anim){ popIn(cards['edit'], true); flash(zones.modified, true); pulse(cards['edit'], true); } }
+function restage(anim){ const e = cards['edit']; delete cards['edit']; e.remove(); if(anim){ flash(zones.staged, true); pulse(cards['index.html'], true); } }
+
 const steps = [
-  { title:'A clean start', cmd:'git status',
-    out:[['o','On branch main\nnothing to commit, working tree clean']],
-    text:'Our repository already has a commit with <code>index.html</code> and <code>style.css</code>. <b>Working tree clean</b> means every file on disk matches the last commit and nothing is staged.',
-    run:()=>show('unmodified') },
-  { title:'Create a new file', cmd:'echo "<p>About us</p>" > about.html', out:[],
-    text:'<code>about.html</code> is brand new. Git has never saved it, so it lands in <span style="color:var(--untracked)">Untracked</span>.',
-    run:a=>move('about.html','untracked',a) },
-  { title:'Edit a tracked file', cmd:'echo "footer{color:gray}" >> style.css', out:[],
-    text:'<code>style.css</code> was in the last commit, and now it is different from that version. It moves to <span style="color:var(--modified)">Modified</span>.',
-    run:a=>move('style.css','modified',a) },
-  { title:'Ask Git: what changed?', cmd:'git status',
-    out:[['o','On branch main\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n'],['r','\tmodified:   style.css'],['o','\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n'],['r','\tabout.html'],['o','\n\nno changes added to commit (use "git add" and/or "git commit -a")']],
-    text:'Git lists each state in its own section: <b>Changes not staged for commit</b> (modified) and <b>Untracked files</b>. The lines in brackets are hints that tell you the next command to run.',
-    run:()=>show('untracked','modified') },
-  { title:'Stage the new file', cmd:'git add about.html', out:[],
-    text:'<code>git add</code> moves <code>about.html</code> to <span style="color:var(--stage)">Staged</span>. <code>style.css</code> stays where it is: you choose what goes into each commit.',
-    run:a=>move('about.html','staged',a) },
+  { title:'Where lesson 01 left off', cmd:'git status',
+    out:[['o',HEAD_LINES+UNTRACKED_HEAD],['r','\tindex.html'],['o','\n\nnothing added to commit but untracked files present (use "git add" to track)']],
+    text:'Same repository as lesson 01: <b>no commits yet</b>, and <code>index.html</code> is <span style="color:var(--untracked)">untracked</span>.',
+    run:()=>show('untracked') },
+  { title:'Create another file', cmd:'echo "body{color:navy}" > style.css', out:[],
+    text:'<code>style.css</code> is brand new too, so it also lands in <span style="color:var(--untracked)">Untracked</span>.',
+    run:a=>move('style.css','untracked',a) },
+  { title:'Stage one file', cmd:'git add index.html', out:[],
+    text:'<code>git add</code> moves <code>index.html</code> to <span style="color:var(--stage)">Staged</span>. <code>style.css</code> stays where it is: you choose what goes into each commit. Lesson 03 covers this command properly.',
+    run:a=>move('index.html','staged',a) },
   { title:'Status again: two sections', cmd:'git status',
-    out:[['o','On branch main\nChanges to be committed:\n  (use "git restore --staged <file>..." to unstage)\n'],['g','\tnew file:   about.html'],['o','\n\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n'],['r','\tmodified:   style.css']],
-    text:'<b>Changes to be committed</b> (green) is exactly what the next commit will contain. <b>Changes not staged</b> (red) will be left out. This is the most useful check before every commit.',
-    run:()=>show('staged','modified') },
+    out:[['o',HEAD_LINES+STAGED_HEAD],['g','\tnew file:   index.html'],['o','\n\n'+UNTRACKED_HEAD],['r','\tstyle.css']],
+    text:'<b>Changes to be committed</b> (green) is exactly what the next commit will contain. <b>Untracked files</b> (red) will be left out. The lines in brackets are hints for what to do next.',
+    run:()=>show('staged','untracked') },
+  { title:'Edit the staged file', cmd:'echo "<p>My first site</p>" >> index.html', out:[],
+    text:'The staging area holds the version you added. This newer edit is <b>not in it</b>, so <code>index.html</code> is now both <span style="color:var(--stage)">Staged</span> and <span style="color:var(--modified)">Modified</span>.',
+    run:a=>editStaged(a) },
+  { title:'One file, two sections', cmd:'git status',
+    out:[['o',HEAD_LINES+STAGED_HEAD],['g','\tnew file:   index.html'],['o','\n\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n'],['r','\tmodified:   index.html'],['o','\n\n'+UNTRACKED_HEAD],['r','\tstyle.css']],
+    text:'This is why it pays to check before committing: a commit made now would <b>miss your latest edit</b>.',
+    run:()=>show('staged','modified','untracked') },
   { title:'The short version', cmd:'git status -s',
-    out:[['g','A'],['o','  about.html\n'],['r',' M'],['o',' style.css']],
-    text:'<code>-s</code> gives one line per file with two columns: the <b>left</b> column is the staging area, the <b>right</b> is your working folder. <code>A&nbsp;</code> = new file staged, <code>&nbsp;M</code> = modified but not staged, <code>??</code> = untracked.',
-    run:()=>show('staged','modified') },
-  { title:'Commit what is staged', cmd:'git commit -m "Add about page"',
-    out:[['o','[main 3d9f2b1] Add about page\n 1 file changed, 1 insertion(+)\n create mode 100644 about.html']],
-    text:'The commit takes only what was staged. <code>about.html</code> becomes <span style="color:var(--repo)">Unmodified</span>: it now matches the newest commit.',
-    run:a=>move('about.html','unmodified',a) },
-  { title:'What\'s left?', cmd:'git status -s',
-    out:[['r',' M'],['o',' style.css']],
-    text:'🎯 <code>style.css</code> is still modified, because we never staged it. Make it a habit: run <code>git status</code> before every <code>git add</code> and every <code>git commit</code>.',
-    run:a=>{ show('modified'); pulse(cards['style.css'], a); } },
+    out:[['g','A'],['r','M'],['o',' index.html\n'],['r','??'],['o',' style.css']],
+    text:'<code>-s</code> gives one line per file with two columns: the <b>left</b> column is the staging area, the <b>right</b> is your working folder. <code>AM</code> = new file staged, then modified. <code>??</code> = untracked.',
+    run:()=>show('staged','modified','untracked') },
+  { title:'Stage the newest version', cmd:'git add index.html', out:[],
+    text:'Adding the file again puts your latest edit in the staging area. 🎯 We stop here with <code>index.html</code> staged and <code>style.css</code> untracked. Lesson 03 makes the first commit.',
+    run:a=>restage(a) },
 ];
 
 const quiz = [
-  {q:'git status says "working tree clean". What does that mean?',
-   o:['The folder has no files in it','Your files match the last commit and nothing is staged','Everything has been pushed to GitHub'], a:1,
-   e:'Clean means nothing has changed since the last commit. It says nothing about GitHub: pushing is a separate step (lesson 19).'},
-  {q:'You edit a file that is already in a commit. Where does git status list it?',
-   o:['Untracked files','Changes not staged for commit','Changes to be committed'], a:1,
-   e:'A tracked file you changed is "modified". It moves to "Changes to be committed" only after git add.'},
+  {q:'Which section of git status lists what the next commit will contain?',
+   o:['Untracked files','Changes not staged for commit','Changes to be committed'], a:2,
+   e:'Only what is staged goes into the next commit.'},
+  {q:'You stage a file, then edit it again. What does git status show?',
+   o:['The file only under "Changes to be committed"','The file both under "Changes to be committed" and "Changes not staged for commit"','The file as untracked again'], a:1,
+   e:'The staged version and the newer edit are tracked separately. Run git add again to stage the edit.'},
   {q:'In git status -s, what does ?? mean?',
    o:['The file has a merge conflict','The file is untracked','The file was deleted'], a:1,
    e:'?? marks a new file Git has never saved. Use git add to start tracking it.'},

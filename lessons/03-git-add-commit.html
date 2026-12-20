@@ -121,7 +121,7 @@
   <!-- 1. Concept -->
   <section>
     <h2>1. The big idea <span class="t">~1 min</span></h2>
-    <p>Git doesn't save every change straight away. A file passes through <b>three areas</b>, and you decide exactly what goes into each snapshot:</p>
+    <p>Lesson 02 left us with <code>index.html</code> staged, <code>style.css</code> untracked and no commits. Git doesn't save every change straight away. A file passes through <b>three areas</b>, and you decide exactly what goes into each snapshot:</p>
     <div class="analogy">
       <div style="border-left:3px solid var(--work)"><b>📁 Working directory</b>Your desk. The files you are editing right now.</div>
       <div style="border-left:3px solid var(--stage)"><b>📦 Staging area</b>A box you're packing. <code>git add</code> puts a file in the box.</div>
@@ -156,14 +156,15 @@
   <!-- 3. Try it -->
   <section>
     <h2>3. Try it yourself <span class="t">~1 min</span></h2>
-    <pre class="code">mkdir my-website &amp;&amp; cd my-website
-git init
-echo "&lt;p&gt;Hello&lt;/p&gt;" &gt; index.html
-git status                 # index.html is untracked (red)
-git add index.html         # move it to the staging area
-git status                 # now listed under "Changes to be committed" (green)
+    <pre class="code">cd my-website              # the folder from lesson 02
+git status                 # index.html staged (green), style.css untracked (red)
+git add style.css          # move it to the staging area
 git commit -m "Add homepage"
-git log --oneline          # your first snapshot!</pre>
+git status                 # working tree clean
+echo "&lt;h1&gt;Welcome&lt;/h1&gt;" &gt;&gt; index.html
+git add index.html
+git commit -m "Add welcome heading"
+git log --oneline          # your first two snapshots!</pre>
     <div class="box" style="margin-top:12px">
       <table>
         <tr><th>Command</th><th>What it does</th></tr>
@@ -262,20 +263,21 @@ function edit(name, anim){
 
 /* ---------- the story ---------- */
 const steps = [
-  { title:'Start: two new files', cmd:'git status',
-    out:[['o','On branch main\nNo commits yet\n\nUntracked files:'],['r','\tindex.html\n\tstyle.css']],
-    text:'We created <code>index.html</code> and <code>style.css</code>. Git can see them but is <b>not tracking</b> them yet. That is why they show as <span style="color:var(--untracked)">untracked</span>.',
+  { title:'Where lesson 02 left off', cmd:'git status',
+    out:[['o','On branch main\n\nNo commits yet\n\nChanges to be committed:\n  (use "git rm --cached <file>..." to unstage)\n'],['g','\tnew file:   index.html'],['o','\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n'],['r','\tstyle.css']],
+    text:'<code>index.html</code> is already in the <span style="color:var(--stage)">staging area</span>. <code>style.css</code> is still <span style="color:var(--untracked)">untracked</span>.',
     run(){} },
-  { title:'Stage the first file', cmd:'git add index.html', out:[],
-    text:'<code>git add</code> copies the file into the <b>staging area</b>. Think of it as putting it into the box for the next snapshot. Nothing is saved for good yet.',
-    run:a=>gitAdd('index.html',a) },
   { title:'Stage the second file', cmd:'git add style.css', out:[],
-    text:'You can stage files one at a time, so <b>you choose</b> what goes into each commit. <code>git add .</code> would stage everything in one go.',
+    text:'<code>git add</code> copies the file into the <b>staging area</b>. Think of it as putting it into the box for the next snapshot. Nothing is saved for good yet. <code>git add .</code> would stage everything in one go.',
     run:a=>gitAdd('style.css',a) },
   { title:'Commit: seal the box', cmd:'git commit -m "Add homepage"',
-    out:[['o','[main (root-commit) a1b2c3d] Add homepage\n 2 files changed, 24 insertions(+)']],
+    out:[['o','[main (root-commit) a1b2c3d] Add homepage\n 2 files changed, 3 insertions(+)\n create mode 100644 index.html\n create mode 100644 style.css']],
     text:'<code>git commit</code> takes <b>everything in the staging area</b> and stores it as a permanent snapshot with an ID (<code>a1b2c3d</code>). <span style="color:var(--accent)">HEAD</span> and <span style="color:var(--repo)">main</span> now point to it, and the working files are <span style="color:var(--clean)">unmodified</span>.',
     run:a=>gitCommit('a1b2c3d','Add homepage',a) },
+  { title:'Nothing left to do', cmd:'git status',
+    out:[['o','On branch main\nnothing to commit, working tree clean']],
+    text:'<b>Working tree clean</b> means every file matches the last commit and nothing is staged. This is the fourth state from lesson 02: <span style="color:var(--clean)">unmodified</span>.',
+    run(){} },
   { title:'Edit a file', cmd:'echo "<h1>Welcome</h1>" >> index.html', out:[],
     text:'We change <code>index.html</code>. Git notices it is now different from the last commit, so it shows as <span style="color:var(--modified)">modified</span>. The repository is untouched.',
     run:a=>edit('index.html',a) },
@@ -309,6 +311,7 @@ function go(i, anim=true){
   workList.innerHTML = stageList.innerHTML = repoList.innerHTML = '';
   work = {}; staged = {}; commits = 0;
   addWorkFile('index.html','untracked'); addWorkFile('style.css','untracked');
+  gitAdd('index.html', false); // staged in lesson 02
   for(let k=0;k<current;k++) steps[k].run(false);
   renderEmpty();
   steps[current].run(anim);
