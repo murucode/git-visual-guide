@@ -36,11 +36,11 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 ## Module 4 · Remotes
 | # | Topic | Animation idea | Status |
 |---|---|---|---|
-| 19 | `git clone` | The whole repo copies from the cloud to your laptop. Starts with local vs. remote repositories, and names hosts (GitHub, GitLab, Bitbucket, Azure DevOps) | ⬜ |
-| 20 | `git remote` | A named link `origin` connects the two | ⬜ |
-| 21 | `git push` | Commits travel up; origin/main moves | ⬜ |
-| 22 | `git fetch` vs `git pull` | Fetch = download only; pull = fetch + merge. Also why not to rebase pushed commits, and `git pull --rebase` | ⬜ |
-| 23 | Tracking branches | main vs. origin/main "ahead 2, behind 1" | ⬜ |
+| 19 | `git clone` | The whole repo copies from the cloud to your laptop. Starts with local vs. remote repositories, and names hosts (GitHub, GitLab, Bitbucket, Azure DevOps) | ✅ |
+| 20 | `git remote` | A named link `origin` connects the two | ✅ |
+| 21 | `git push` | Commits travel up; origin/main moves | ✅ |
+| 22 | `git fetch` vs `git pull` | Fetch = download only; pull = fetch + merge. Also why not to rebase pushed commits, and `git pull --rebase` | ✅ |
+| 23 | Tracking branches | main vs. origin/main "ahead 2, behind 1" | ✅ |
 
 ## Module 5 · Power tools
 | # | Topic | Animation idea | Status |

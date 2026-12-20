@@ -37,7 +37,12 @@ git-visual-guide/
 │   ├── 15-git-reset.html
 │   ├── 16-git-revert.html
 │   ├── 17-git-stash.html
-│   └── 18-git-reflog.html
+│   ├── 18-git-reflog.html
+│   ├── 19-git-clone.html
+│   ├── 20-git-remote.html
+│   ├── 21-git-push.html
+│   ├── 22-git-fetch-pull.html
+│   └── 23-tracking-branches.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```
