@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>git log — Git Visual Guide</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --line:#2c3850;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#f05133;
+    --work:#5b9cff; --stage:#f5b83d; --repo:#3ccf91;
+    --untracked:#ff6b6b; --modified:#ffa94d; --clean:#8a96ad;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--work)}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .badge{background:var(--accent);color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px}
+  header h1{font-size:22px;margin:0}
+  header .meta{color:var(--muted);font-size:14px;margin-left:auto}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  section{margin-bottom:36px}
+  h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  h2 .t{font-size:12px;color:var(--muted);font-weight:500;border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:.92em}
+
+  /* --- stage --- */
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .zone{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:260px;position:relative}
+  .zone h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .zone h3 .dot{width:10px;height:10px;border-radius:50%}
+  .zone .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .zone.work{border-top:3px solid var(--work)} .zone.work .dot{background:var(--work)}
+  .zone.stagez{border-top:3px solid var(--stage)} .zone.stagez .dot{background:var(--stage)}
+  .zone.repo{border-top:3px solid var(--repo)} .zone.repo .dot{background:var(--repo)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .zone.flash{animation:flash .8s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+  .card{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;will-change:transform}
+  .card .ic{font-size:16px}
+  .card .st{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .st.untracked{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .st.modified{background:rgba(255,169,77,.15);color:var(--modified)}
+  .st.staged{background:rgba(245,184,61,.15);color:var(--stage)}
+  .st.unmodified{background:rgba(138,150,173,.15);color:var(--clean)}
+  .card.in-stage{border-color:var(--stage)}
+  .card.pulse{animation:pulse 1s}
+  @keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.07);border-color:var(--modified)}}
+
+  .commit{border:1px solid var(--repo);background:rgba(60,207,145,.07);border-radius:10px;padding:10px 12px;position:relative}
+  .commit + .commit{margin-top:18px}
+  .commit + .commit::before{content:"";position:absolute;left:22px;top:-19px;height:18px;border-left:2px solid var(--repo)}
+  .commit .hdr{display:flex;align-items:center;gap:8px;font-size:13px}
+  .commit .hash{font-family:ui-monospace,Menlo,monospace;color:var(--repo);font-weight:700}
+  .commit .msg{color:var(--text)}
+  .commit .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .commit .chips .card{padding:3px 8px;font-size:12px;border-color:var(--repo)}
+  .commit .chips .card .st{display:none}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:auto}
+  .tag.head{background:var(--accent);color:#fff}
+  .tag.branch{background:var(--repo);color:#062;margin-left:4px}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* --- explanation + terminal --- */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .explain{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:170px}
+  .explain .stepno{color:var(--accent);font-weight:700;font-size:13px;margin-bottom:6px}
+  .explain .title{font-size:17px;font-weight:700;margin-bottom:6px}
+  .term{background:#0a0d14;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .term .bar{background:#141a27;padding:7px 12px;display:flex;gap:6px;align-items:center}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar span{color:var(--muted);font-size:12px;margin-left:8px}
+  .term pre{margin:0;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;height:190px;overflow:auto;white-space:pre-wrap}
+  .term .p{color:var(--repo)} .term .c{color:#fff} .term .o{color:var(--muted)} .term .r{color:var(--untracked)} .term .g{color:var(--repo)} .term .y{color:var(--stage)}
+  .cursor{display:inline-block;width:8px;height:15px;background:#fff;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots span{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+  .dots span.on{background:var(--accent)}
+  .hint{color:var(--muted);font-size:12px}
+
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .analogy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+  .analogy div{background:var(--panel2);border-radius:10px;padding:12px;font-size:14px}
+  .analogy b{display:block;margin-bottom:4px}
+  pre.code{background:#0a0d14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .q{margin-bottom:16px}
+  .q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .q button{text-align:left;font-weight:500}
+  .q button.right{border-color:var(--repo);background:rgba(60,207,145,.12)}
+  .q button.wrong{border-color:var(--untracked);background:rgba(255,107,107,.12)}
+  .q .fb{font-size:13px;margin-top:6px;color:var(--muted);min-height:1em}
+  footer{display:flex;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+  @media (max-width:800px){
+    .stage,.below,.analogy{grid-template-columns:1fr}
+    .zone{min-height:150px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* --- shared by lessons 01, 02, 03, 05 --- */
+  .hl{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(240,81,51,.22)}
+  .dim{opacity:.28}
+  .node,.gitem,.card,.zone{transition:opacity .3s,box-shadow .3s,border-color .3s}
+  .analogy.four{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:800px){ .analogy.four{grid-template-columns:1fr 1fr} }
+  /* --- lesson 05 --- */
+  .zone.hist{min-height:0}
+  .filter{font-size:13px;color:var(--muted);margin-top:2px}
+  .filter b{color:var(--accent)}
+  .chain{display:flex;align-items:stretch;overflow-x:auto;padding:44px 4px 10px}
+  .node{position:relative;flex:0 0 200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .node .hash{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--repo);font-weight:700;font-size:14px}
+  .node .msg{font-size:14px;margin:2px 0 6px;font-weight:600}
+  .node .who{font-size:12px;color:var(--muted)}
+  .node .files{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .node .files span{font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+  .arrow{flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--repo);font-size:22px}
+  .ptr{position:absolute;top:-32px;left:8px;display:flex;gap:4px;align-items:center;white-space:nowrap;color:var(--muted);font-size:12px}
+  .ptr .tag{margin-left:0}
+  .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;padding:0 4px}
+  .term pre{height:240px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Lesson 05</span>
+  <h1>git log: read the project history</h1>
+  <span class="meta">⏱ about 5 minutes · Module 1: Basics · <a href="../index.html">All lessons</a></span>
+</header>
+
+<main>
+  <!-- 1. Concept -->
+  <section>
+    <h2>1. The big idea <span class="t">~1 min</span></h2>
+    <p>Every commit is a page in the project's diary. <code>git log</code> reads that diary, <b>newest page first</b>. Each commit knows who made it, when, why (the message), and which commit came just before it (its <b>parent</b>). Following parents back is how Git walks through history.</p>
+    <div class="analogy">
+      <div style="border-left:3px solid var(--repo)"><b>🔑 ID (hash)</b>A unique name like <code>3d9f2b1</code>. Use it to point at one exact commit.</div>
+      <div style="border-left:3px solid var(--work)"><b>👤 Author &amp; date</b>Who made the change and when.</div>
+      <div style="border-left:3px solid var(--accent)"><b>⬅️ Parent</b>The commit before it. That link turns separate snapshots into one chain.</div>
+    </div>
+  </section>
+
+  <!-- 2. Animation -->
+  <section>
+    <h2>2. Watch it happen <span class="t">~2 min</span></h2>
+    <p class="hint">Carrying on from lesson 04, where you (shown here as Asha) made two commits. Since then your teammate Ravi, working in the same folder, has committed an about page and edited <code>style.css</code> without committing it yet.</p>
+    <div class="zone repo hist" id="zHist">
+      <h3><span class="dot"></span>History of <code>main</code></h3>
+      <div class="sub">each arrow points from a commit back to its parent</div>
+      <div class="filter" id="filter"></div>
+      <div class="chain" id="chain"></div>
+      <div class="ends"><span>◀ oldest</span><span>newest ▶</span></div>
+    </div>
+
+    <div class="below">
+      <div class="explain" id="explain"></div>
+      <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~/my-website</span></div><pre id="term"></pre></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">◀ Back</button>
+      <button id="next" class="primary">Next ▶</button>
+      <button id="play">▶ Auto-play</button>
+      <button id="restart">⟲ Restart</button>
+      <span class="hint">Tip: use the ← → arrow keys</span>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- 3. Try it -->
+  <section>
+    <h2>3. Try it yourself <span class="t">~1 min</span></h2>
+    <pre class="code">cd my-website
+git log                          # full history (press q to quit)
+git log --oneline                # one line per commit
+git log --oneline -3             # only the newest 3
+git log --oneline --author="Your Name"   # the name you set in lesson 02
+git log --oneline -- style.css   # only commits that changed style.css
+git show --stat HEAD             # the newest commit in detail</pre>
+    <div class="box" style="margin-top:12px">
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>git log -p</code></td><td>Show the actual line changes in every commit</td></tr>
+        <tr><td><code>git log --stat</code></td><td>Show which files each commit changed, and how much</td></tr>
+        <tr><td><code>git log --oneline --graph --all</code></td><td>Draw every branch as a graph (very useful from Module 2 on)</td></tr>
+        <tr><td><code>git log --since="2 weeks ago"</code></td><td>Only recent commits</td></tr>
+        <tr><td><code>git log -S "welcome"</code></td><td>Commits that added or removed the text "welcome"</td></tr>
+        <tr><td><code>git show &lt;hash&gt;</code></td><td>One commit: its details and its changes</td></tr>
+        <tr><td><code>HEAD~1</code>, <code>HEAD~2</code></td><td>Short names for "1 commit before HEAD", "2 before", and so on</td></tr>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:10px">A long log opens in a pager: use ↑ ↓ or Space to scroll and <b>q</b> to quit.</p>
+  </section>
+
+  <!-- 4. Quiz -->
+  <section>
+    <h2>4. Quick check <span class="t">~1 min</span></h2>
+    <div class="box" id="quiz"></div>
+  </section>
+</main>
+
+<footer>
+  <a href="04-git-add-commit.html">← 04 · git add &amp; git commit</a>
+  <a href="../index.html">06 · git diff →</a>
+</footer>
+
+<script>
+function $id(id){ return document.getElementById(id); }
+const chain = $id('chain');
+const C = {
+  a1b2c3d:{full:'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', msg:'Add homepage',        author:'Asha', when:'3 days ago', date:'Thu Dec 17 09:41:03 2026 +0530', files:['index.html','style.css']},
+  e4f5a6b:{full:'e4f5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d', msg:'Add welcome heading', author:'Asha', when:'2 days ago', date:'Fri Dec 18 11:20:44 2026 +0530', files:['index.html']},
+  '3d9f2b1':{full:'3d9f2b1c0e8a7f6d5c4b3a29180f7e6d5c4b3a21', msg:'Add about page',    author:'Ravi', when:'yesterday',  date:'Sat Dec 19 16:05:12 2026 +0530', files:['about.html']},
+  '7c41e0f':{full:'7c41e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3', msg:'Style the footer',  author:'Ravi', when:'just now',   date:'Sun Dec 20 12:02:30 2026 +0530', files:['style.css']},
+};
+function fullEntry(h, head){
+  const c = C[h];
+  return [['y',`commit ${c.full}`],['o',(head?' (HEAD -> main)':'')+`\nAuthor: ${c.author} <${c.author==='Asha' ? '12345+asha@users.noreply.github.com' : c.author.toLowerCase()+'@example.com'}>\nDate:   ${c.date}\n\n    ${c.msg}\n`]];
+}
+function oneline(list){
+  return list.flatMap((h,k)=>[['y',h],['o',(k===0?' (HEAD -> main)':'')+' '+C[h].msg+(k<list.length-1?'\n':'')]]);
+}
+
+function reset(){ chain.innerHTML = ''; ['a1b2c3d','e4f5a6b','3d9f2b1'].forEach(h=>addCommit(h,false)); }
+function refresh(){ chain.scrollLeft = chain.scrollWidth; }
+function addCommit(h, anim){
+  const c = C[h];
+  let ptr = chain.querySelector('.ptr');
+  const first = ptr ? ptr.getBoundingClientRect() : null;
+  if(chain.children.length){ const ar = document.createElement('div'); ar.className = 'arrow'; ar.textContent = '←'; ar.title = 'points to its parent'; chain.appendChild(ar); popIn(ar, anim); }
+  const n = document.createElement('div');
+  n.className = 'node'; n.dataset.h = h;
+  n.innerHTML = `<div class="hash">${h}</div><div class="msg">${esc(c.msg)}</div><div class="who">👤 ${c.author} · ${c.when}</div><div class="files">${c.files.map(f=>`<span>📄 ${f}</span>`).join('')}</div>`;
+  chain.appendChild(n);
+  if(!ptr){ ptr = document.createElement('div'); ptr.className = 'ptr'; ptr.innerHTML = '<span class="tag head">HEAD</span>→<span class="tag branch">main</span>'; }
+  n.appendChild(ptr);
+  if(anim){
+    chain.scrollLeft = chain.scrollWidth;
+    popIn(n, true, 150);
+    slideFrom(ptr, first, true);
+    flash('zHist', true);
+  }
+}
+function show(label, hashes){
+  $id('filter').innerHTML = label;
+  if(hashes) chain.querySelectorAll('.node').forEach(n=>n.classList.add(hashes.includes(n.dataset.h) ? 'hl' : 'dim'));
+}
+
+const steps = [
+  { title:'The full log', cmd:'git log',
+    out:[...fullEntry('3d9f2b1',true), ['o','\n'], ...fullEntry('e4f5a6b'), ['o','\n'], ...fullEntry('a1b2c3d')],
+    text:'<code>git log</code> lists commits <b>newest first</b>: the opposite of the picture above. Each entry shows the full 40-character ID, the author, the date and the message. <code>(HEAD -> main)</code> marks where you are.',
+    run:()=>show('Showing: <b>all commits</b>', null) },
+  { title:'One line per commit', cmd:'git log --oneline',
+    out:oneline(['3d9f2b1','e4f5a6b','a1b2c3d']),
+    text:'<code>--oneline</code> keeps just the short ID and the message. The first 7 characters are enough for Git to know which commit you mean. This is the view you\'ll use most.',
+    run:()=>show('Showing: <b>all commits</b>, one line each', null) },
+  { title:'History grows', cmd:'git commit -am "Style the footer" --author="Ravi <ravi@example.com>"',
+    out:[['o','[main 7c41e0f] Style the footer\n Author: Ravi <ravi@example.com>\n 1 file changed, 1 insertion(+)']],
+    text:'Ravi commits the <code>style.css</code> change. This folder is set up with your name, so Ravi adds <code>--author</code> to sign the commit. The new commit points back to <code>3d9f2b1</code> as its parent, and <span style="color:var(--accent)">HEAD</span> → <span style="color:var(--repo)">main</span> slides forward to it.',
+    run:a=>{ addCommit('7c41e0f',a); show('New commit added', null); } },
+  { title:'Only the newest few', cmd:'git log --oneline -2',
+    out:oneline(['7c41e0f','3d9f2b1']),
+    text:'<code>-2</code> stops after 2 commits. Handy in a big project where the history goes back years.',
+    run:()=>show('Showing: <b>the newest 2</b> commits', ['7c41e0f','3d9f2b1']) },
+  { title:'Filter by author', cmd:'git log --oneline --author="Ravi"',
+    out:oneline(['7c41e0f','3d9f2b1']),
+    text:'<code>--author</code> keeps only the commits by one person. Here, Ravi\'s two commits. The others are skipped, but they are still in the chain.',
+    run:()=>show('Showing: commits by <b>Ravi</b>', ['7c41e0f','3d9f2b1']) },
+  { title:'Filter by file', cmd:'git log --oneline -- style.css',
+    out:oneline(['7c41e0f','a1b2c3d']),
+    text:'Put a file name after <code>--</code> to see only the commits that changed that file. Perfect for "when did this file change, and why?"',
+    run:()=>show('Showing: commits that changed <b>style.css</b>', ['7c41e0f','a1b2c3d']) },
+  { title:'Zoom into one commit', cmd:'git show --stat e4f5a6b',
+    out:[...fullEntry('e4f5a6b'), ['o','\n index.html | 1 +\n 1 file changed, 1 insertion(+)']],
+    text:'<code>git show</code> opens a single commit. <code>--stat</code> adds a summary of the files it changed. Without <code>--stat</code> you\'d see the exact lines (that\'s lesson 06, <code>git diff</code>).',
+    run:()=>show('Showing: <b>one commit</b>', ['e4f5a6b']) },
+  { title:'The history as a graph', cmd:'git log --oneline --graph',
+    out:[['o','* '],...oneline(['7c41e0f']),['o','\n* '],...oneline(['3d9f2b1']).map(([c,t])=>[c,t.replace(' (HEAD -> main)','')]),['o','\n* '],...oneline(['e4f5a6b']).map(([c,t])=>[c,t.replace(' (HEAD -> main)','')]),['o','\n* '],...oneline(['a1b2c3d']).map(([c,t])=>[c,t.replace(' (HEAD -> main)','')])],
+    text:'🎉 <code>--graph</code> draws the chain. Today it\'s a straight line of <code>*</code>. Once you start using branches (Module 2), this same command shows where they split and join.',
+    run:()=>show('Showing: <b>all commits</b> as a graph', ['7c41e0f','3d9f2b1','e4f5a6b','a1b2c3d']) },
+];
+
+const quiz = [
+  {q:'In what order does git log list commits?',
+   o:['Oldest first','Newest first','Alphabetically by message'], a:1,
+   e:'git log starts at HEAD (the newest commit) and walks back through the parents.'},
+  {q:'Which command shows only the commits that changed style.css?',
+   o:['git log --file style.css','git log -- style.css','git status style.css'], a:1,
+   e:'Anything after -- is treated as a file path to filter by.'},
+  {q:'What does (HEAD -> main) next to a commit tell you?',
+   o:['That commit is the tip of main, and main is the branch you are on','That commit has been pushed to GitHub','That commit is the first one in the repository'], a:0,
+   e:'main points to its newest commit, and HEAD points to main because it is your current branch.'},
+];
+/* ---------- lesson player (same in every lesson) ---------- */
+const $ = id => document.getElementById(id);
+const DUR = 900;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function makeCard(name, status, icon='📄'){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<span class="ic">${icon}</span><span>${esc(name)}</span><span class="st ${status}">${status}</span>`;
+  return el;
+}
+function setStatus(el, status){ const s = el.querySelector('.st'); s.className = 'st ' + status; s.textContent = status; }
+function slideFrom(el, first, anim){
+  if(!anim || !first) return;
+  const last = el.getBoundingClientRect();
+  el.animate([
+    {transform:`translate(${first.left-last.left}px,${first.top-last.top}px)`, opacity:.5},
+    {transform:'none', opacity:1}
+  ], {duration:DUR, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function popIn(el, anim, delay=0){
+  if(anim) el.animate([{opacity:0, transform:'scale(.85)'},{opacity:1, transform:'none'}],{duration:450, delay, fill:'backwards', easing:'ease-out'});
+}
+function flash(el, anim){ if(!anim) return; if(typeof el==='string') el=$(el); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function pulse(el, anim){ if(!anim) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function mark(...els){ els.forEach(e=>e && e.classList.add('hl')); }
+function emptyNote(list, text){
+  const e = list.querySelector(':scope > .empty');
+  const has = list.querySelector('.card,.commit,.node,.gitem');
+  if(!has && !e){ const d=document.createElement('div'); d.className='empty'; d.textContent=text; list.appendChild(d); }
+  else if(has && e) e.remove();
+}
+
+let current = 0, timer = null, runToken = 0;
+const term = $('term');
+function termLine(step, typed){
+  const cmd = typed===undefined ? step.cmd : step.cmd.slice(0,typed);
+  return `<span class="p">$</span> <span class="c">${esc(cmd)}</span>`;
+}
+function termOut(step){ return step.out.length ? '\n' + step.out.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('') : ''; }
+function hook(name){ if(typeof window[name]==='function') window[name](); }
+
+function go(i, anim=true){
+  current = Math.max(0, Math.min(steps.length-1, i));
+  const token = ++runToken;
+  // rebuild the scene, replay earlier steps instantly, then animate this one
+  reset();
+  for(let k=0;k<current;k++) steps[k].run(false);
+  document.querySelectorAll('.hl,.dim').forEach(e=>e.classList.remove('hl','dim'));
+  hook('refresh');
+  steps[current].run(anim);
+  hook('refresh');
+
+  const s = steps[current];
+  $('explain').innerHTML = `<div class="stepno">STEP ${current+1} OF ${steps.length}</div><div class="title">${s.title}</div><p>${s.text}</p>`;
+  const history = steps.slice(0,current).map(st=>termLine(st)+termOut(st)).join('\n');
+  const prefix = history ? history + '\n' : '';
+  const done = () => { term.innerHTML = prefix + termLine(s) + termOut(s) + '\n<span class="p">$</span> <span class="cursor"></span>'; term.scrollTop = term.scrollHeight; };
+  if(anim){
+    let n = 0;
+    const tick = () => {
+      if(token!==runToken) return;
+      term.innerHTML = prefix + termLine(s,n) + '<span class="cursor"></span>';
+      term.scrollTop = term.scrollHeight;
+      if(n < s.cmd.length){ n++; setTimeout(tick, 28); }
+      else setTimeout(()=>{ if(token===runToken) done(); }, 250);
+    };
+    tick();
+  } else done();
+  $('prev').disabled = current===0;
+  $('next').disabled = current===steps.length-1;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k<=current));
+}
+
+steps.forEach((_,k)=>{ const d=document.createElement('span'); d.title='Step '+(k+1); d.onclick=()=>{stop();go(k);}; $('dots').appendChild(d); });
+function stop(){ clearInterval(timer); timer=null; $('play').textContent='▶ Auto-play'; }
+$('next').onclick = ()=>{ stop(); go(current+1); };
+$('prev').onclick = ()=>{ stop(); go(current-1, false); };
+$('restart').onclick = ()=>{ stop(); go(0); };
+$('play').onclick = ()=>{
+  if(timer){ stop(); return; }
+  if(current===steps.length-1) go(0);
+  $('play').textContent='⏸ Pause';
+  timer = setInterval(()=>{ if(current>=steps.length-1){ stop(); return; } go(current+1); }, 5000);
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ stop(); go(current+1); }
+  if(e.key==='ArrowLeft'){ stop(); go(current-1,false); }
+});
+go(0, false);
+
+/* ---------- quiz ---------- */
+$('quiz').innerHTML = quiz.map((x,i)=>`<div class="q"><b>${i+1}. ${x.q}</b><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const i=+b.dataset.q, j=+b.dataset.o, x=quiz[i];
+  b.parentElement.querySelectorAll('button').forEach(btn=>btn.classList.remove('right','wrong'));
+  b.classList.add(j===x.a?'right':'wrong');
+  $('fb'+i).textContent = (j===x.a?'✅ Correct. ':'❌ Not quite. ') + x.e;
+});
+
+</script>
+</body>
+</html>

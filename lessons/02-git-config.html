@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>git status — Git Visual Guide</title>
+<title>git config — Git Visual Guide</title>
 <style>
   :root{
     --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --line:#2c3850;
@@ -109,30 +109,26 @@
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-  /* --- shared by lessons 01, 02, 04 --- */
+  /* --- shared by lessons 01, 02, 03, 05 --- */
   .hl{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(240,81,51,.22)}
   .dim{opacity:.28}
   .node,.gitem,.card,.zone{transition:opacity .3s,box-shadow .3s,border-color .3s}
   .analogy.four{grid-template-columns:repeat(4,1fr)}
   @media (max-width:800px){ .analogy.four{grid-template-columns:1fr 1fr} }
   /* --- lesson 02 --- */
-  .stage.lanes{grid-template-columns:repeat(4,1fr)}
-  .lanes .zone{min-height:210px}
-  .lanes .zone .card{font-size:13px;padding:8px 10px}
-  .zone.lu{border-top:3px solid var(--untracked)} .zone.lu .dot{background:var(--untracked)}
-  .zone.lm{border-top:3px solid var(--modified)}  .zone.lm .dot{background:var(--modified)}
-  .zone.ls{border-top:3px solid var(--stage)}     .zone.ls .dot{background:var(--stage)}
-  .zone.lc{border-top:3px solid var(--repo)}      .zone.lc .dot{background:var(--repo)}
-  .flow{display:flex;justify-content:space-around;color:var(--muted);font-size:12px;margin:8px 0 0;flex-wrap:wrap;gap:6px}
-  .flow span{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:2px 10px}
-  @media (max-width:800px){ .stage.lanes{grid-template-columns:repeat(2,minmax(0,1fr))} .lanes .zone{min-height:150px} }
-  @media (max-width:560px){ .stage.lanes{grid-template-columns:minmax(0,1fr)} .lanes .zone{min-height:0} }
+  .card .ky{color:var(--muted);font-size:12px;display:block}
+  .card .vl{display:block;overflow-wrap:anywhere}
+  .card > div{min-width:0}
+  .zone.globalz{border-top:3px solid var(--work)} .zone.globalz .dot{background:var(--work)}
+  .zone.localz{border-top:3px solid var(--stage)} .zone.localz .dot{background:var(--stage)}
+  .st.global{background:rgba(91,156,255,.15);color:var(--work)}
+  .st.local{background:rgba(245,184,61,.15);color:var(--stage)}
 </style>
 </head>
 <body>
 <header>
   <span class="badge">Lesson 02</span>
-  <h1>git status: see what changed</h1>
+  <h1>git config: tell Git who you are</h1>
   <span class="meta">⏱ about 5 minutes · Module 1: Basics · <a href="../index.html">All lessons</a></span>
 </header>
 
@@ -140,25 +136,22 @@
   <!-- 1. Concept -->
   <section>
     <h2>1. The big idea <span class="t">~1 min</span></h2>
-    <p>We carry on from lesson 01: <code>my-website</code> is a repository with no commits yet, holding one new file, <code>index.html</code>. Every file in a repository is in one of <b>four states</b>. <code>git status</code> is the dashboard that tells you which state each file is in. It never changes anything, so you can run it as often as you like.</p>
-    <div class="analogy four">
-      <div style="border-left:3px solid var(--untracked)"><b>🔴 Untracked</b>A new file Git has never saved. Git sees it but ignores it.</div>
-      <div style="border-left:3px solid var(--modified)"><b>🟠 Modified</b>Changed since the last commit, but not staged yet.</div>
-      <div style="border-left:3px solid var(--stage)"><b>📦 Staged</b>In the box: it will go into the next commit.</div>
-      <div style="border-left:3px solid var(--repo)"><b>✅ Unmodified</b>Exactly the same as the last commit. You get here with your first commit, in lesson 03.</div>
+    <p>Lesson 01 left us with a repository, <code>my-website</code>, holding one untracked file and no commits. Every commit is signed with a name and an email address, so set them <b>before</b> the first one. <code>git config</code> stores them, along with your other preferences, at different levels. <b>The level closest to your project wins.</b></p>
+    <div class="analogy">
+      <div style="border-left:3px solid var(--muted)"><b>🖥️ System</b>Every user on this computer. <code>--system</code>. You rarely touch it.</div>
+      <div style="border-left:3px solid var(--work)"><b>👤 Global</b>All your repositories. <code>--global</code>, saved in <code>~/.gitconfig</code>.</div>
+      <div style="border-left:3px solid var(--stage)"><b>📁 Repository</b>This project only. The default (<code>--local</code>), saved in <code>.git/config</code>.</div>
     </div>
   </section>
 
   <!-- 2. Animation -->
   <section>
     <h2>2. Watch it happen <span class="t">~2 min</span></h2>
-    <div class="stage lanes">
-      <div class="zone lu" id="zU"><h3><span class="dot"></span>Untracked</h3><div class="sub">new, never saved</div><div class="list" id="lU"></div></div>
-      <div class="zone lm" id="zM"><h3><span class="dot"></span>Modified</h3><div class="sub">changed, not staged</div><div class="list" id="lM"></div></div>
-      <div class="zone ls" id="zS"><h3><span class="dot"></span>Staged</h3><div class="sub">in the next commit</div><div class="list" id="lS"></div></div>
-      <div class="zone lc" id="zC"><h3><span class="dot"></span>Unmodified</h3><div class="sub">same as last commit</div><div class="list" id="lC"></div></div>
+    <div class="stage">
+      <div class="zone globalz" id="zGlobal"><h3><span class="dot"></span>👤 Global</h3><div class="sub">~/.gitconfig · all your repositories</div><div class="list" id="globalList"></div></div>
+      <div class="zone localz" id="zLocal"><h3><span class="dot"></span>📁 Repository</h3><div class="sub">my-website/.git/config · this one only</div><div class="list" id="localList"></div></div>
+      <div class="zone repo" id="zUsed"><h3><span class="dot"></span>✍️ What Git uses here</h3><div class="sub">signed on your next commit</div><div class="list" id="usedList"></div></div>
     </div>
-    <div class="flow"><span>edit a file → Modified</span><span>git add → Staged</span><span>git commit → Unmodified (lesson 03)</span></div>
 
     <div class="below">
       <div class="explain" id="explain"></div>
@@ -178,29 +171,31 @@
   <!-- 3. Try it -->
   <section>
     <h2>3. Try it yourself <span class="t">~1 min</span></h2>
-    <pre class="code">cd my-website                         # the folder from lesson 01
-git status                            # index.html is untracked
-echo "body{color:navy}" &gt; style.css
-git add index.html
-git status                            # one staged, one untracked
-echo "&lt;p&gt;My first site&lt;/p&gt;" &gt;&gt; index.html
-git status                            # index.html is now staged AND modified
-git status -s                         # the same thing in short form
-git add index.html                    # stage the newest version. Keep this for lesson 03</pre>
+    <pre class="code">cd my-website              # the folder from lesson 01
+git config --global user.name "Your Name"
+git config --global user.email "ID+username@users.noreply.github.com"   # your own address, see below
+git config user.email "you@work.example"     # this repository only
+git config user.email                        # you@work.example
+git config --unset user.email                # remove the override
+git config user.email                        # back to the global address
+git config --show-origin --get-regexp user   # which file each value comes from</pre>
+    <div class="box" style="margin-top:12px">
+      <b>🙈 Keep your personal email private on GitHub</b>
+      <p style="margin-top:6px">The email in a commit is visible to anyone who can see the repository. On GitHub, open <b>Settings → Emails</b>, turn on <b>Keep my email addresses private</b>, and copy the <code>…@users.noreply.github.com</code> address shown there into <code>user.email</code>. Also turn on <b>Block command line pushes that expose my email</b>.</p>
+      <p class="hint">This only changes new commits. Commits you already made keep the old address.</p>
+    </div>
     <div class="box" style="margin-top:12px">
       <table>
-        <tr><th>Command / code</th><th>Meaning</th></tr>
-        <tr><td><code>git status</code></td><td>Full report, with hints for what to do next</td></tr>
-        <tr><td><code>git status -s</code></td><td>Short report: one line per file</td></tr>
-        <tr><td><code>git status -sb</code></td><td>Short report plus the branch line</td></tr>
-        <tr><td><code>??</code></td><td>Untracked file</td></tr>
-        <tr><td><code>A&nbsp;</code> / <code>M&nbsp;</code> (left column)</td><td>Staged: a new file / a change, ready to commit</td></tr>
-        <tr><td><code>&nbsp;M</code> (right column)</td><td>Modified but not staged</td></tr>
-        <tr><td><code>AM</code> / <code>MM</code></td><td>Staged, then edited again: part is staged, the newest edit isn't</td></tr>
-        <tr><td><code>&nbsp;D</code> / <code>D&nbsp;</code></td><td>Deleted (not staged / staged)</td></tr>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>git config --global &lt;key&gt; &lt;value&gt;</code></td><td>Set a value for all your repositories</td></tr>
+        <tr><td><code>git config &lt;key&gt; &lt;value&gt;</code></td><td>Set a value for this repository only</td></tr>
+        <tr><td><code>git config &lt;key&gt;</code></td><td>Show the value Git will use</td></tr>
+        <tr><td><code>git config --list --show-origin</code></td><td>List every setting and the file it comes from</td></tr>
+        <tr><td><code>git config --global --unset &lt;key&gt;</code></td><td>Remove a global setting (drop <code>--global</code> for a repository one)</td></tr>
+        <tr><td><code>git config --global init.defaultBranch main</code></td><td>Name the first branch of repositories you create <b>from now on</b></td></tr>
+        <tr><td><code>git branch -m main</code></td><td>Rename the current branch in a repository that already exists</td></tr>
       </table>
     </div>
-    <p class="hint" style="margin-top:10px">In a real terminal, Git prints staged files in <span style="color:var(--repo)">green</span> and everything not staged in <span style="color:var(--untracked)">red</span>.</p>
   </section>
 
   <!-- 4. Quiz -->
@@ -212,80 +207,84 @@ git add index.html                    # stage the newest version. Keep this for 
 
 <footer>
   <a href="01-git-init.html">← 01 · git init</a>
-  <a href="03-git-add-commit.html">03 · git add &amp; git commit →</a>
+  <a href="03-git-status.html">03 · git status →</a>
 </footer>
 
 <script>
-function $id(id){ return document.getElementById(id); }
-const lanes = {untracked:$id('lU'), modified:$id('lM'), staged:$id('lS'), unmodified:$id('lC')};
-const zones = {untracked:$id('zU'), modified:$id('zM'), staged:$id('zS'), unmodified:$id('zC')};
-let cards = {};
-
-function reset(){
-  Object.values(lanes).forEach(l=>l.innerHTML='');
-  cards = {};
-  move('index.html','untracked',false);
+const PRIVATE = '12345+asha@users.noreply.github.com';
+let cfg = {global:{}, local:{}};
+function el(id){ return document.getElementById(id); }
+function row(key, value, level){
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `<div><span class="ky">${key}</span><span class="vl">${esc(value)}</span></div>` + (level ? `<span class="st ${level}">${level}</span>` : '');
+  return c;
 }
-function refresh(){ Object.values(lanes).forEach(l=>emptyNote(l,'—')); }
-function move(name, state, anim){
-  let c = cards[name];
-  const first = c ? c.getBoundingClientRect() : null;
-  if(!c){ c = makeCard(name, state); cards[name] = c; }
-  lanes[state].querySelector(':scope > .empty')?.remove();
-  lanes[state].appendChild(c);
-  setStatus(c, state);
-  if(anim){ first ? slideFrom(c, first, true) : popIn(c, true); flash(zones[state], true); pulse(c, true); }
+function draw(){
+  for(const [level,id] of [['global','globalList'],['local','localList']]){
+    el(id).innerHTML = '';
+    Object.entries(cfg[level]).forEach(([k,v])=>el(id).appendChild(row(k,v)));
+  }
+  el('usedList').innerHTML = '';
+  ['user.name','user.email'].forEach(k=>{
+    const level = k in cfg.local ? 'local' : k in cfg.global ? 'global' : null;
+    if(level) el('usedList').appendChild(row(k, cfg[level][k], level));
+  });
 }
-function show(...states){ states.forEach(s=>mark(zones[s])); }
-
-const HEAD_LINES = 'On branch main\n\nNo commits yet\n\n';
-const STAGED_HEAD = 'Changes to be committed:\n  (use "git rm --cached <file>..." to unstage)\n';
-const UNTRACKED_HEAD = 'Untracked files:\n  (use "git add <file>..." to include in what will be committed)\n';
-/* index.html can sit in two lanes at once: the staged copy and a newer edit */
-function editStaged(anim){ cards['edit'] = makeCard('index.html','modified'); lanes.modified.querySelector(':scope > .empty')?.remove(); lanes.modified.appendChild(cards['edit']); if(anim){ popIn(cards['edit'], true); flash(zones.modified, true); pulse(cards['edit'], true); } }
-function restage(anim){ const e = cards['edit']; delete cards['edit']; e.remove(); if(anim){ flash(zones.staged, true); pulse(cards['index.html'], true); } }
+function reset(){ cfg = {global:{'init.defaultBranch':'main'}, local:{}}; draw(); } // set in lesson 01
+function refresh(){
+  emptyNote(el('globalList'), 'Nothing set yet');
+  emptyNote(el('localList'), 'No overrides for this repository');
+  emptyNote(el('usedList'), 'Git doesn\'t know who you are yet');
+}
+function show(listId, key, anim){
+  const c = [...el(listId).querySelectorAll('.card')].find(x=>x.querySelector('.ky').textContent===key);
+  if(c){ mark(c); pulse(c, anim); }
+}
+function set(level, key, value, anim){
+  cfg[level][key] = value; draw();
+  show(level+'List', key, anim); show('usedList', key, anim);
+  flash(level==='global' ? 'zGlobal' : 'zLocal', anim);
+}
 
 const steps = [
-  { title:'Where lesson 01 left off', cmd:'git status',
-    out:[['o',HEAD_LINES+UNTRACKED_HEAD],['r','\tindex.html'],['o','\n\nnothing added to commit but untracked files present (use "git add" to track)']],
-    text:'Same repository as lesson 01: <b>no commits yet</b>, and <code>index.html</code> is <span style="color:var(--untracked)">untracked</span>.',
-    run:()=>show('untracked') },
-  { title:'Create another file', cmd:'echo "body{color:navy}" > style.css', out:[],
-    text:'<code>style.css</code> is brand new too, so it also lands in <span style="color:var(--untracked)">Untracked</span>.',
-    run:a=>move('style.css','untracked',a) },
-  { title:'Stage one file', cmd:'git add index.html', out:[],
-    text:'<code>git add</code> moves <code>index.html</code> to <span style="color:var(--stage)">Staged</span>. <code>style.css</code> stays where it is: you choose what goes into each commit. Lesson 03 covers this command properly.',
-    run:a=>move('index.html','staged',a) },
-  { title:'Status again: two sections', cmd:'git status',
-    out:[['o',HEAD_LINES+STAGED_HEAD],['g','\tnew file:   index.html'],['o','\n\n'+UNTRACKED_HEAD],['r','\tstyle.css']],
-    text:'<b>Changes to be committed</b> (green) is exactly what the next commit will contain. <b>Untracked files</b> (red) will be left out. The lines in brackets are hints for what to do next.',
-    run:()=>show('staged','untracked') },
-  { title:'Edit the staged file', cmd:'echo "<p>My first site</p>" >> index.html', out:[],
-    text:'The staging area holds the version you added. This newer edit is <b>not in it</b>, so <code>index.html</code> is now both <span style="color:var(--stage)">Staged</span> and <span style="color:var(--modified)">Modified</span>.',
-    run:a=>editStaged(a) },
-  { title:'One file, two sections', cmd:'git status',
-    out:[['o',HEAD_LINES+STAGED_HEAD],['g','\tnew file:   index.html'],['o','\n\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)\n  (use "git restore <file>..." to discard changes in working directory)\n'],['r','\tmodified:   index.html'],['o','\n\n'+UNTRACKED_HEAD],['r','\tstyle.css']],
-    text:'This is why it pays to check before committing: a commit made now would <b>miss your latest edit</b>.',
-    run:()=>show('staged','modified','untracked') },
-  { title:'The short version', cmd:'git status -s',
-    out:[['g','A'],['r','M'],['o',' index.html\n'],['r','??'],['o',' style.css']],
-    text:'<code>-s</code> gives one line per file with two columns: the <b>left</b> column is the staging area, the <b>right</b> is your working folder. <code>AM</code> = new file staged, then modified. <code>??</code> = untracked.',
-    run:()=>show('staged','modified','untracked') },
-  { title:'Stage the newest version', cmd:'git add index.html', out:[],
-    text:'Adding the file again puts your latest edit in the staging area. 🎯 We stop here with <code>index.html</code> staged and <code>style.css</code> untracked. Lesson 03 makes the first commit.',
-    run:a=>restage(a) },
+  { title:'Who are you?', cmd:'git config user.name', out:[],
+    text:'We ask Git for the name it would sign a commit with. It prints <b>nothing</b>: no name is set on this computer yet.',
+    run(){} },
+  { title:'Set your name, once', cmd:'git config --global user.name "Asha"', out:[],
+    text:'<code>--global</code> saves the value in <code>~/.gitconfig</code>, so it applies to <b>every repository</b> you work on. Setting a value prints nothing.',
+    run:a=>set('global','user.name','Asha',a) },
+  { title:'Set your email', cmd:'git config --global user.email "asha@example.com"', out:[],
+    text:'The email is stored inside every commit. If you push that commit to a public repository, <b>anyone can read it</b>.',
+    run:a=>set('global','user.email','asha@example.com',a) },
+  { title:'Hide your personal email', cmd:`git config --global user.email "${PRIVATE}"`, out:[],
+    text:'GitHub gives you a private <code>noreply</code> address (under Settings → Emails) that still links commits to your account. Setting the same key again <b>replaces</b> the old value.',
+    run:a=>set('global','user.email',PRIVATE,a) },
+  { title:'Override it for one repository', cmd:'git config user.email "asha@work.example"', out:[],
+    text:'Without <code>--global</code>, the value goes into this repository\'s <code>.git/config</code>. Useful when a work project needs your work address.',
+    run:a=>set('local','user.email','asha@work.example',a) },
+  { title:'The closest level wins', cmd:'git config user.email', out:[['o','asha@work.example']],
+    text:'Both files have an email, so Git uses the <span style="color:var(--stage)">repository</span> one. Your name is only set globally, so that one still applies.',
+    run:a=>show('usedList','user.email',a) },
+  { title:'Remove the override', cmd:'git config --unset user.email', out:[],
+    text:'<code>my-website</code> is a personal project, so we drop the work address. Git falls back to the <span style="color:var(--work)">global</span> private one.',
+    run:a=>{ delete cfg.local['user.email']; draw(); show('usedList','user.email',a); flash('zLocal', a); } },
+  { title:'Where do the values come from?', cmd:'git config --show-origin --get-regexp user',
+    out:[['o',`file:/home/you/.gitconfig\tuser.name Asha\nfile:/home/you/.gitconfig\tuser.email ${PRIVATE}`]],
+    text:'🎉 <code>--show-origin</code> shows the file behind each value. You are ready to make commits, signed with your name and your private address.',
+    run:a=>{ mark(el('zGlobal')); flash('zGlobal', a); } },
 ];
 
 const quiz = [
-  {q:'Which section of git status lists what the next commit will contain?',
-   o:['Untracked files','Changes not staged for commit','Changes to be committed'], a:2,
-   e:'Only what is staged goes into the next commit.'},
-  {q:'You stage a file, then edit it again. What does git status show?',
-   o:['The file only under "Changes to be committed"','The file both under "Changes to be committed" and "Changes not staged for commit"','The file as untracked again'], a:1,
-   e:'The staged version and the newer edit are tracked separately. Run git add again to stage the edit.'},
-  {q:'In git status -s, what does ?? mean?',
-   o:['The file has a merge conflict','The file is untracked','The file was deleted'], a:1,
-   e:'?? marks a new file Git has never saved. Use git add to start tracking it.'},
+  {q:'user.email is set globally and also in this repository. Which one do commits here use?',
+   o:['The global one','The repository one','Git asks you every time'], a:1,
+   e:'The more specific level wins: repository beats global, and global beats system.'},
+  {q:'You switch to your GitHub noreply address. What happens to commits you already made?',
+   o:['They keep the old address','They are updated automatically','They are deleted'], a:0,
+   e:'The email is stored inside each commit. A config change only affects commits you make afterwards.'},
+  {q:'You set init.defaultBranch to main. What does it change?',
+   o:['Renames the branch in all your repositories','Only the first branch of repositories created from now on','The default branch of your repositories on GitHub'], a:1,
+   e:'It is read when a repository is created. To rename a branch in an existing one, use git branch -m.'},
 ];
 /* ---------- lesson player (same in every lesson) ---------- */
 const $ = id => document.getElementById(id);

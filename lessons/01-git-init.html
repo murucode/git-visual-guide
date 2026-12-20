@@ -109,7 +109,7 @@
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-  /* --- shared by lessons 01, 02, 04 --- */
+  /* --- shared by lessons 01, 02, 03, 05 --- */
   .hl{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(240,81,51,.22)}
   .dim{opacity:.28}
   .node,.gitem,.card,.zone{transition:opacity .3s,box-shadow .3s,border-color .3s}
@@ -175,9 +175,7 @@
   <!-- 3. Try it -->
   <section>
     <h2>3. Try it yourself <span class="t">~1 min</span></h2>
-    <pre class="code"># one-time setup on a new computer
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
+    <pre class="code"># one-time setup on a new computer (name and email come in lesson 02)
 git config --global init.defaultBranch main
 
 # every new project
@@ -211,7 +209,7 @@ git status                 # index.html is untracked. Keep this folder for lesso
 
 <footer>
   <a href="../index.html">← All lessons</a>
-  <a href="02-git-status.html">02 · git status →</a>
+  <a href="02-git-config.html">02 · git config →</a>
 </footer>
 
 <script>
@@ -225,7 +223,7 @@ const GIT_ITEMS = [
   ['info',    '📁','info/',       'Extra local settings, like a private ignore list'],
   ['objects', '🗃️','objects/',    'Where every saved snapshot lives. Empty for now'],
   ['heads',   '🏷️','refs/heads/', 'Branch pointers. Empty until your first commit'],
-  ['tags',    '🔖','refs/tags/',  'Tag pointers (lesson 23)'],
+  ['tags',    '🔖','refs/tags/',  'Tag pointers (lesson 24)'],
 ];
 let items = {}, files = {};
 
@@ -267,14 +265,14 @@ const steps = [
     run:a=>{ mark(files['.git']); pulse(files['.git'], a); } },
   { title:'HEAD: "you are on main"', cmd:'cat .git/HEAD',
     out:[['o','ref: refs/heads/main']],
-    text:'<code>HEAD</code> is a tiny text file that says which branch you are on: <code>main</code>. But <code>refs/heads/</code> is still empty, because a branch only really exists once it has a commit.',
+    text:'<code>HEAD</code> is a tiny text file that says which branch you are on: <code>main</code>, because we set <code>init.defaultBranch</code> to <code>main</code> beforehand (see Try it yourself). But <code>refs/heads/</code> is still empty, because a branch only really exists once it has a commit.',
     run:a=>{ mark(items.head, items.heads); pulse(items.head, a); } },
   { title:'Add a file', cmd:'echo "<p>Hello</p>" > index.html', out:[],
     text:'We create <code>index.html</code>. Look at the right side: <b>nothing changed</b> inside <code>.git</code>. Creating a file doesn\'t save it in Git; <code>objects/</code> stays empty until you <code>git add</code> it.',
     run:a=>{ const c = addFile('index.html','untracked','📄',a); mark(c, items.objects); } },
   { title:'Now Git is watching', cmd:'git status',
     out:[['o','On branch main\n\nNo commits yet\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n'],['r','\tindex.html'],['o','\n\nnothing added to commit but untracked files present (use "git add" to track)']],
-    text:'🎉 No more "fatal". Git sees the folder as a repository on branch <code>main</code> with no commits yet, and it spots the new file as <span style="color:var(--untracked)">untracked</span>. Reading this output is the next lesson.',
+    text:'🎉 No more "fatal". Git sees the folder as a repository on branch <code>main</code> with no commits yet, and it spots the new file as <span style="color:var(--untracked)">untracked</span>. Lesson 03 shows how to read this output.',
     run:a=>{ mark(files['index.html']); flash('zFolder', a); } },
 ];
 

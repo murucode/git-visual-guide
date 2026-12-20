@@ -20,9 +20,10 @@ git-visual-guide/
 ├── index.html                    # Home page: list of all lessons
 ├── lessons/
 │   ├── 01-git-init.html
-│   ├── 02-git-status.html
-│   ├── 03-git-add-commit.html    # Sample lesson (use it as the template)
-│   └── 04-git-log.html
+│   ├── 02-git-config.html
+│   ├── 03-git-status.html
+│   ├── 04-git-add-commit.html    # Sample lesson (use it as the template)
+│   └── 05-git-log.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```
@@ -31,7 +32,7 @@ Every lesson is **one self-contained HTML file** with no build step and no depen
 
 ## Adding a new lesson
 
-1. Copy `lessons/03-git-add-commit.html` to `lessons/NN-command-name.html`.
+1. Copy `lessons/04-git-add-commit.html` to `lessons/NN-command-name.html`.
 2. Edit the 4 sections. For the animation, change the `steps` array: each step has a `cmd`, terminal `out`put, explanation `text`, and a `run()` function that moves files between the zones.
 3. In `index.html`, add the file path as the 4th item of that lesson's entry.
 4. Commit and push. The site updates automatically.

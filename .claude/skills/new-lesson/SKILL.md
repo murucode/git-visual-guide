@@ -1,6 +1,6 @@
 ---
 name: new-lesson
-description: Create the next lesson of the Git Visual Guide from the lesson 03 template. Use when asked to add, write or create a lesson.
+description: Create the next lesson of the Git Visual Guide from the lesson 04 template. Use when asked to add, write or create a lesson.
 argument-hint: "[lesson number or git command]"
 ---
 
@@ -12,11 +12,11 @@ Lesson to write: `$ARGUMENTS`. If empty, take the first ⬜ row in `CURRICULUM.m
 
 - Read `CURRICULUM.md` for the topic and animation idea.
 - Read the previous lesson in `lessons/`. Note the end state: files and their states, commits (hash, message, author), branches, remotes.
-- The new lesson starts from exactly that state. If it needs something that does not exist yet, create it in a step of this lesson (or say in the intro who else did it, as lesson 04 does with Ravi).
+- The new lesson starts from exactly that state. If it needs something that does not exist yet, create it in a step of this lesson (or say in the intro who else did it, as lesson 05 does with Ravi).
 
 ## 2. Write the lesson
 
-- Copy `lessons/03-git-add-commit.html` to `lessons/NN-command-name.html`.
+- Copy `lessons/04-git-add-commit.html` to `lessons/NN-command-name.html`.
 - Keep it one self-contained file: no build step, no dependencies.
 - Update the `<title>`, header badge and heading.
 - Keep the four sections: big idea, watch it happen, try it yourself (with cheat sheet), quick check (3 questions).
