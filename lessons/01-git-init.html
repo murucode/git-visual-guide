@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>git init — Git Visual Guide</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --line:#2c3850;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#f05133;
+    --work:#5b9cff; --stage:#f5b83d; --repo:#3ccf91;
+    --untracked:#ff6b6b; --modified:#ffa94d; --clean:#8a96ad;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--work)}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .badge{background:var(--accent);color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px}
+  header h1{font-size:22px;margin:0}
+  header .meta{color:var(--muted);font-size:14px;margin-left:auto}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  section{margin-bottom:36px}
+  h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  h2 .t{font-size:12px;color:var(--muted);font-weight:500;border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:.92em}
+
+  /* --- stage --- */
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .zone{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:260px;position:relative}
+  .zone h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .zone h3 .dot{width:10px;height:10px;border-radius:50%}
+  .zone .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .zone.work{border-top:3px solid var(--work)} .zone.work .dot{background:var(--work)}
+  .zone.stagez{border-top:3px solid var(--stage)} .zone.stagez .dot{background:var(--stage)}
+  .zone.repo{border-top:3px solid var(--repo)} .zone.repo .dot{background:var(--repo)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .zone.flash{animation:flash .8s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+  .card{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;will-change:transform}
+  .card .ic{font-size:16px}
+  .card .st{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .st.untracked{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .st.modified{background:rgba(255,169,77,.15);color:var(--modified)}
+  .st.staged{background:rgba(245,184,61,.15);color:var(--stage)}
+  .st.unmodified{background:rgba(138,150,173,.15);color:var(--clean)}
+  .card.in-stage{border-color:var(--stage)}
+  .card.pulse{animation:pulse 1s}
+  @keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.07);border-color:var(--modified)}}
+
+  .commit{border:1px solid var(--repo);background:rgba(60,207,145,.07);border-radius:10px;padding:10px 12px;position:relative}
+  .commit + .commit{margin-top:18px}
+  .commit + .commit::before{content:"";position:absolute;left:22px;top:-19px;height:18px;border-left:2px solid var(--repo)}
+  .commit .hdr{display:flex;align-items:center;gap:8px;font-size:13px}
+  .commit .hash{font-family:ui-monospace,Menlo,monospace;color:var(--repo);font-weight:700}
+  .commit .msg{color:var(--text)}
+  .commit .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .commit .chips .card{padding:3px 8px;font-size:12px;border-color:var(--repo)}
+  .commit .chips .card .st{display:none}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:auto}
+  .tag.head{background:var(--accent);color:#fff}
+  .tag.branch{background:var(--repo);color:#062;margin-left:4px}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* --- explanation + terminal --- */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .explain{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:170px}
+  .explain .stepno{color:var(--accent);font-weight:700;font-size:13px;margin-bottom:6px}
+  .explain .title{font-size:17px;font-weight:700;margin-bottom:6px}
+  .term{background:#0a0d14;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .term .bar{background:#141a27;padding:7px 12px;display:flex;gap:6px;align-items:center}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar span{color:var(--muted);font-size:12px;margin-left:8px}
+  .term pre{margin:0;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;height:190px;overflow:auto;white-space:pre-wrap}
+  .term .p{color:var(--repo)} .term .c{color:#fff} .term .o{color:var(--muted)} .term .r{color:var(--untracked)} .term .g{color:var(--repo)} .term .y{color:var(--stage)}
+  .cursor{display:inline-block;width:8px;height:15px;background:#fff;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots span{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+  .dots span.on{background:var(--accent)}
+  .hint{color:var(--muted);font-size:12px}
+
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .analogy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+  .analogy div{background:var(--panel2);border-radius:10px;padding:12px;font-size:14px}
+  .analogy b{display:block;margin-bottom:4px}
+  pre.code{background:#0a0d14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .q{margin-bottom:16px}
+  .q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .q button{text-align:left;font-weight:500}
+  .q button.right{border-color:var(--repo);background:rgba(60,207,145,.12)}
+  .q button.wrong{border-color:var(--untracked);background:rgba(255,107,107,.12)}
+  .q .fb{font-size:13px;margin-top:6px;color:var(--muted);min-height:1em}
+  footer{display:flex;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+  @media (max-width:800px){
+    .stage,.below,.analogy{grid-template-columns:1fr}
+    .zone{min-height:150px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* --- shared by lessons 01, 02, 04 --- */
+  .hl{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(240,81,51,.22)}
+  .dim{opacity:.28}
+  .node,.gitem,.card,.zone{transition:opacity .3s,box-shadow .3s,border-color .3s}
+  .analogy.four{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:800px){ .analogy.four{grid-template-columns:1fr 1fr} }
+  /* --- lesson 01 --- */
+  .stage.two{grid-template-columns:1fr 1.5fr}
+  .rbadge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+  .rbadge.off{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .rbadge.on{background:rgba(60,207,145,.15);color:var(--repo)}
+  .st.hidden{background:rgba(147,160,184,.15);color:var(--muted)}
+  .card.hiddenf{border-style:dashed}
+  .card.hiddenf > span:nth-child(2){color:var(--muted)}
+  .gitem{display:grid;grid-template-columns:22px 110px 1fr;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+  .gitem .nm{font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff}
+  .gitem .nt{color:var(--muted);font-size:12px}
+  .zone.gitz{border-top:3px solid var(--accent)} .zone.gitz .dot{background:var(--accent)}
+  @media (max-width:800px){ .stage.two{grid-template-columns:1fr} .gitem{grid-template-columns:22px 1fr} .gitem .nt{grid-column:2} }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Lesson 01</span>
+  <h1>git init: turn a folder into a repository</h1>
+  <span class="meta">⏱ about 5 minutes · Module 1: Basics · <a href="../index.html">All lessons</a></span>
+</header>
+
+<main>
+  <!-- 1. Concept -->
+  <section>
+    <h2>1. The big idea <span class="t">~1 min</span></h2>
+    <p>A normal folder has no memory. <code>git init</code> gives it one: a hidden folder called <code>.git</code> where Git will keep every snapshot you ever save. Your own files are not changed or moved.</p>
+    <div class="analogy">
+      <div style="border-left:3px solid var(--muted)"><b>📁 Before</b>Just a folder. Edit a file and the old version is gone for good.</div>
+      <div style="border-left:3px solid var(--accent)"><b>🧠 git init</b>Adds a hidden <code>.git</code> "brain" to the folder. This one command is all it takes.</div>
+      <div style="border-left:3px solid var(--repo)"><b>🗄️ After</b>The folder is now a <strong>repository</strong>. Git can see changes and save history whenever you ask.</div>
+    </div>
+  </section>
+
+  <!-- 2. Animation -->
+  <section>
+    <h2>2. Watch it happen <span class="t">~2 min</span></h2>
+    <div class="stage two">
+      <div class="zone work" id="zFolder"><h3><span class="dot"></span>📁 my-website</h3><div class="sub">what you see in the folder</div><span class="rbadge off" id="repoBadge"></span><div class="list" id="folderList"></div></div>
+      <div class="zone gitz" id="zGit"><h3><span class="dot"></span>🧠 Inside .git</h3><div class="sub">Git's private storage (you rarely touch this)</div><div class="list" id="gitTree"></div></div>
+    </div>
+
+    <div class="below">
+      <div class="explain" id="explain"></div>
+      <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~/my-website</span></div><pre id="term"></pre></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">◀ Back</button>
+      <button id="next" class="primary">Next ▶</button>
+      <button id="play">▶ Auto-play</button>
+      <button id="restart">⟲ Restart</button>
+      <span class="hint">Tip: use the ← → arrow keys</span>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- 3. Try it -->
+  <section>
+    <h2>3. Try it yourself <span class="t">~1 min</span></h2>
+    <pre class="code"># one-time setup on a new computer
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+
+# every new project
+mkdir my-website &amp;&amp; cd my-website
+git status                 # fatal: not a git repository
+git init                   # creates the hidden .git folder
+ls -a                      # .  ..  .git
+cat .git/HEAD              # ref: refs/heads/main
+git status                 # On branch main, No commits yet</pre>
+    <div class="box" style="margin-top:12px">
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>git init</code></td><td>Make the current folder a repository</td></tr>
+        <tr><td><code>git init my-app</code></td><td>Create a new folder <code>my-app</code> and make it a repository</td></tr>
+        <tr><td><code>git init -b main</code></td><td>Start on a branch called <code>main</code> (for this repository only)</td></tr>
+        <tr><td><code>ls -a</code> &nbsp;/&nbsp; <code>dir /a</code></td><td>Show hidden files such as <code>.git</code> (macOS/Linux &nbsp;/&nbsp; Windows)</td></tr>
+        <tr><td><code>rm -rf .git</code></td><td>⚠️ Turns the folder back into a plain folder and <b>deletes all its history</b>. Your files stay.</td></tr>
+      </table>
+    </div>
+    <p class="hint" style="margin-top:10px">Run <code>git init</code> once per project, in the project's top folder. Don't run it inside a folder that is already a repository.</p>
+  </section>
+
+  <!-- 4. Quiz -->
+  <section>
+    <h2>4. Quick check <span class="t">~1 min</span></h2>
+    <div class="box" id="quiz"></div>
+  </section>
+</main>
+
+<footer>
+  <a href="../index.html">← All lessons</a>
+  <a href="02-git-status.html">02 · git status →</a>
+</footer>
+
+<script>
+const folderList = $id('folderList'), gitTree = $id('gitTree'), badge = $id('repoBadge');
+function $id(id){ return document.getElementById(id); }
+const GIT_ITEMS = [
+  ['head',    '📄','HEAD',        'Which branch you are on right now'],
+  ['config',  '⚙️','config',      'Settings for this repository'],
+  ['desc',    '📄','description', 'Used by a few web tools. You can ignore it'],
+  ['hooks',   '📁','hooks/',      'Scripts that can run on Git events (samples only)'],
+  ['info',    '📁','info/',       'Extra local settings, like a private ignore list'],
+  ['objects', '🗃️','objects/',    'Where every saved snapshot lives. Empty for now'],
+  ['heads',   '🏷️','refs/heads/', 'Branch pointers. Empty until your first commit'],
+  ['tags',    '🔖','refs/tags/',  'Tag pointers (lesson 23)'],
+];
+let items = {}, files = {};
+
+function setRepo(on){ badge.textContent = on ? '✅ Git repository' : '⛔ Not a Git repository'; badge.className = 'rbadge ' + (on?'on':'off'); }
+function reset(){ folderList.innerHTML = gitTree.innerHTML = ''; items = {}; files = {}; setRepo(false); }
+function refresh(){
+  emptyNote(folderList, 'Empty folder');
+  emptyNote(gitTree, 'No .git folder here, so Git is not watching this folder.');
+}
+function addFile(name, status, icon, anim){ const c = makeCard(name, status, icon); files[name] = c; folderList.appendChild(c); popIn(c, anim); return c; }
+function gitInit(anim){
+  setRepo(true);
+  const g = addFile('.git', 'hidden', '📁', anim); g.classList.add('hiddenf');
+  GIT_ITEMS.forEach(([key, icon, name, note], k)=>{
+    const el = document.createElement('div');
+    el.className = 'gitem';
+    el.innerHTML = `<span>${icon}</span><span class="nm">${name}</span><span class="nt">${note}</span>`;
+    items[key] = el; gitTree.appendChild(el);
+    popIn(el, anim, 250 + k*110);
+  });
+  flash('zGit', anim);
+}
+
+const steps = [
+  { title:'Start: an empty folder', cmd:'mkdir my-website && cd my-website', out:[],
+    text:'We make a new folder and move into it. Right now it is just a <b>plain folder</b>: there is no <code>.git</code> inside, so Git knows nothing about it.',
+    run(){} },
+  { title:'Git isn\'t watching yet', cmd:'git status',
+    out:[['r','fatal: not a git repository (or any of the parent directories): .git']],
+    text:'Git looks for a <code>.git</code> folder here and in every parent folder. It finds none, so it stops with <span style="color:var(--untracked)">fatal: not a git repository</span>. That error is how you know you forgot <code>git init</code>.',
+    run:a=>{ mark($id('zFolder')); flash('zFolder', a); } },
+  { title:'git init: create the repository', cmd:'git init',
+    out:[['o','Initialized empty Git repository in /home/you/my-website/.git/']],
+    text:'<code>git init</code> creates one thing: a hidden <code>.git</code> folder. Everything Git needs lives inside it. Your project files are untouched (there aren\'t any yet).',
+    run:a=>gitInit(a) },
+  { title:'Where is it? It\'s hidden', cmd:'ls -a',
+    out:[['o','.  ..  .git']],
+    text:'Names starting with a dot are <b>hidden</b>, so a plain <code>ls</code> (or your file browser) shows nothing. <code>ls -a</code> shows all files, including <code>.git</code>.',
+    run:a=>{ mark(files['.git']); pulse(files['.git'], a); } },
+  { title:'HEAD: "you are on main"', cmd:'cat .git/HEAD',
+    out:[['o','ref: refs/heads/main']],
+    text:'<code>HEAD</code> is a tiny text file that says which branch you are on: <code>main</code>. But <code>refs/heads/</code> is still empty, because a branch only really exists once it has a commit.',
+    run:a=>{ mark(items.head, items.heads); pulse(items.head, a); } },
+  { title:'Add a file', cmd:'echo "<p>Hello</p>" > index.html', out:[],
+    text:'We create <code>index.html</code>. Look at the right side: <b>nothing changed</b> inside <code>.git</code>. Creating a file doesn\'t save it in Git; <code>objects/</code> stays empty until you <code>git add</code> it.',
+    run:a=>{ const c = addFile('index.html','untracked','📄',a); mark(c, items.objects); } },
+  { title:'Now Git is watching', cmd:'git status',
+    out:[['o','On branch main\n\nNo commits yet\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n'],['r','\tindex.html'],['o','\n\nnothing added to commit but untracked files present (use "git add" to track)']],
+    text:'🎉 No more "fatal". Git sees the folder as a repository on branch <code>main</code> with no commits yet, and it spots the new file as <span style="color:var(--untracked)">untracked</span>. Reading this output is the next lesson.',
+    run:a=>{ mark(files['index.html']); flash('zFolder', a); } },
+];
+
+const quiz = [
+  {q:'What does git init create?',
+   o:['A hidden .git folder that will hold the history','A first commit containing your files','A new repository on GitHub'], a:0,
+   e:'git init only creates the .git folder. Nothing is committed, and nothing happens on GitHub.'},
+  {q:'You run git status and get "fatal: not a git repository". What is the most likely reason?',
+   o:['Git is not installed','You haven\'t run git init in this folder (or any folder above it)','The folder has no files in it'], a:1,
+   e:'Git searches the folder and its parents for .git. If it finds none, it isn\'t a repository yet.'},
+  {q:'What happens if you delete the .git folder?',
+   o:['Nothing: Git rebuilds it automatically','All your project files are deleted','Your files stay, but the history and Git settings for the project are gone'], a:2,
+   e:'Your files are separate from .git. Deleting .git throws away every commit, branch and setting.'},
+];
+/* ---------- lesson player (same in every lesson) ---------- */
+const $ = id => document.getElementById(id);
+const DUR = 900;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function makeCard(name, status, icon='📄'){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<span class="ic">${icon}</span><span>${esc(name)}</span><span class="st ${status}">${status}</span>`;
+  return el;
+}
+function setStatus(el, status){ const s = el.querySelector('.st'); s.className = 'st ' + status; s.textContent = status; }
+function slideFrom(el, first, anim){
+  if(!anim || !first) return;
+  const last = el.getBoundingClientRect();
+  el.animate([
+    {transform:`translate(${first.left-last.left}px,${first.top-last.top}px)`, opacity:.5},
+    {transform:'none', opacity:1}
+  ], {duration:DUR, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function popIn(el, anim, delay=0){
+  if(anim) el.animate([{opacity:0, transform:'scale(.85)'},{opacity:1, transform:'none'}],{duration:450, delay, fill:'backwards', easing:'ease-out'});
+}
+function flash(el, anim){ if(!anim) return; if(typeof el==='string') el=$(el); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function pulse(el, anim){ if(!anim) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function mark(...els){ els.forEach(e=>e && e.classList.add('hl')); }
+function emptyNote(list, text){
+  const e = list.querySelector(':scope > .empty');
+  const has = list.querySelector('.card,.commit,.node,.gitem');
+  if(!has && !e){ const d=document.createElement('div'); d.className='empty'; d.textContent=text; list.appendChild(d); }
+  else if(has && e) e.remove();
+}
+
+let current = 0, timer = null, runToken = 0;
+const term = $('term');
+function termLine(step, typed){
+  const cmd = typed===undefined ? step.cmd : step.cmd.slice(0,typed);
+  return `<span class="p">$</span> <span class="c">${esc(cmd)}</span>`;
+}
+function termOut(step){ return step.out.length ? '\n' + step.out.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('') : ''; }
+function hook(name){ if(typeof window[name]==='function') window[name](); }
+
+function go(i, anim=true){
+  current = Math.max(0, Math.min(steps.length-1, i));
+  const token = ++runToken;
+  // rebuild the scene, replay earlier steps instantly, then animate this one
+  reset();
+  for(let k=0;k<current;k++) steps[k].run(false);
+  document.querySelectorAll('.hl,.dim').forEach(e=>e.classList.remove('hl','dim'));
+  hook('refresh');
+  steps[current].run(anim);
+  hook('refresh');
+
+  const s = steps[current];
+  $('explain').innerHTML = `<div class="stepno">STEP ${current+1} OF ${steps.length}</div><div class="title">${s.title}</div><p>${s.text}</p>`;
+  const history = steps.slice(0,current).map(st=>termLine(st)+termOut(st)).join('\n');
+  const prefix = history ? history + '\n' : '';
+  const done = () => { term.innerHTML = prefix + termLine(s) + termOut(s) + '\n<span class="p">$</span> <span class="cursor"></span>'; term.scrollTop = term.scrollHeight; };
+  if(anim){
+    let n = 0;
+    const tick = () => {
+      if(token!==runToken) return;
+      term.innerHTML = prefix + termLine(s,n) + '<span class="cursor"></span>';
+      term.scrollTop = term.scrollHeight;
+      if(n < s.cmd.length){ n++; setTimeout(tick, 28); }
+      else setTimeout(()=>{ if(token===runToken) done(); }, 250);
+    };
+    tick();
+  } else done();
+  $('prev').disabled = current===0;
+  $('next').disabled = current===steps.length-1;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k<=current));
+}
+
+steps.forEach((_,k)=>{ const d=document.createElement('span'); d.title='Step '+(k+1); d.onclick=()=>{stop();go(k);}; $('dots').appendChild(d); });
+function stop(){ clearInterval(timer); timer=null; $('play').textContent='▶ Auto-play'; }
+$('next').onclick = ()=>{ stop(); go(current+1); };
+$('prev').onclick = ()=>{ stop(); go(current-1, false); };
+$('restart').onclick = ()=>{ stop(); go(0); };
+$('play').onclick = ()=>{
+  if(timer){ stop(); return; }
+  if(current===steps.length-1) go(0);
+  $('play').textContent='⏸ Pause';
+  timer = setInterval(()=>{ if(current>=steps.length-1){ stop(); return; } go(current+1); }, 5000);
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ stop(); go(current+1); }
+  if(e.key==='ArrowLeft'){ stop(); go(current-1,false); }
+});
+go(0, false);
+
+/* ---------- quiz ---------- */
+$('quiz').innerHTML = quiz.map((x,i)=>`<div class="q"><b>${i+1}. ${x.q}</b><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const i=+b.dataset.q, j=+b.dataset.o, x=quiz[i];
+  b.parentElement.querySelectorAll('button').forEach(btn=>btn.classList.remove('right','wrong'));
+  b.classList.add(j===x.a?'right':'wrong');
+  $('fb'+i).textContent = (j===x.a?'✅ Correct. ':'❌ Not quite. ') + x.e;
+});
+
+</script>
+</body>
+</html>

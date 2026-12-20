@@ -19,7 +19,10 @@ Learn **Git and GitHub one command at a time**. Each lesson takes about 5 minute
 git-visual-guide/
 ├── index.html                    # Home page: list of all lessons
 ├── lessons/
-│   └── 03-git-add-commit.html    # Sample lesson (use it as the template)
+│   ├── 01-git-init.html
+│   ├── 02-git-status.html
+│   ├── 03-git-add-commit.html    # Sample lesson (use it as the template)
+│   └── 04-git-log.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```

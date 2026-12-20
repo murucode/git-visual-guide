@@ -5,10 +5,10 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 ## Module 1 · Basics
 | # | Topic | Animation idea | Status |
 |---|---|---|---|
-| 01 | `git init` | An empty folder gets a hidden `.git` "brain" | ⬜ |
-| 02 | `git status` | Files light up red / orange / green by state | ⬜ |
+| 01 | `git init` | An empty folder gets a hidden `.git` "brain" | ✅ |
+| 02 | `git status` | Files light up red / orange / green by state | ✅ |
 | 03 | `git add` & `git commit` | Files flow from working dir → staging → repo | ✅ |
-| 04 | `git log` | A commit chain grows; HEAD moves along it | ⬜ |
+| 04 | `git log` | A commit chain grows; HEAD moves along it | ✅ |
 | 05 | `git diff` | Two file versions side by side, with lines highlighted | ⬜ |
 | 06 | `.gitignore` | Files bounce off a "filter" before reaching staging | ⬜ |
 
