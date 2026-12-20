@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fork &amp; pull request — Git Visual Guide</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2739; --line:#2c3850;
+    --text:#e6ebf5; --muted:#93a0b8; --accent:#f05133;
+    --work:#5b9cff; --stage:#f5b83d; --repo:#3ccf91;
+    --untracked:#ff6b6b; --modified:#ffa94d; --clean:#8a96ad;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  a{color:var(--work)}
+  header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .badge{background:var(--accent);color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px}
+  header h1{font-size:22px;margin:0}
+  header .meta{color:var(--muted);font-size:14px;margin-left:auto}
+  main{max-width:1100px;margin:0 auto;padding:24px}
+  section{margin-bottom:36px}
+  h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  h2 .t{font-size:12px;color:var(--muted);font-weight:500;border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+  p{margin:0 0 10px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:4px;font-size:.92em}
+
+  /* --- stage --- */
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .zone{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:260px;position:relative}
+  .zone h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .zone h3 .dot{width:10px;height:10px;border-radius:50%}
+  .zone .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .zone.work{border-top:3px solid var(--work)} .zone.work .dot{background:var(--work)}
+  .zone.stagez{border-top:3px solid var(--stage)} .zone.stagez .dot{background:var(--stage)}
+  .zone.repo{border-top:3px solid var(--repo)} .zone.repo .dot{background:var(--repo)}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .zone.flash{animation:flash .8s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+  .card{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;will-change:transform}
+  .card .ic{font-size:16px}
+  .card .st{margin-left:auto;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .st.untracked{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .st.modified{background:rgba(255,169,77,.15);color:var(--modified)}
+  .st.staged{background:rgba(245,184,61,.15);color:var(--stage)}
+  .st.unmodified{background:rgba(138,150,173,.15);color:var(--clean)}
+  .card.in-stage{border-color:var(--stage)}
+  .card.pulse{animation:pulse 1s}
+  @keyframes pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.07);border-color:var(--modified)}}
+
+  .commit{border:1px solid var(--repo);background:rgba(60,207,145,.07);border-radius:10px;padding:10px 12px;position:relative}
+  .commit + .commit{margin-top:18px}
+  .commit + .commit::before{content:"";position:absolute;left:22px;top:-19px;height:18px;border-left:2px solid var(--repo)}
+  .commit .hdr{display:flex;align-items:center;gap:8px;font-size:13px}
+  .commit .hash{font-family:ui-monospace,Menlo,monospace;color:var(--repo);font-weight:700}
+  .commit .msg{color:var(--text)}
+  .commit .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .commit .chips .card{padding:3px 8px;font-size:12px;border-color:var(--repo)}
+  .commit .chips .card .st{display:none}
+  .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;margin-left:auto}
+  .tag.head{background:var(--accent);color:#fff}
+  .tag.branch{background:var(--repo);color:#062;margin-left:4px}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* --- explanation + terminal --- */
+  .below{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .explain{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:170px}
+  .explain .stepno{color:var(--accent);font-weight:700;font-size:13px;margin-bottom:6px}
+  .explain .title{font-size:17px;font-weight:700;margin-bottom:6px}
+  .term{background:#0a0d14;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .term .bar{background:#141a27;padding:7px 12px;display:flex;gap:6px;align-items:center}
+  .term .bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .term .bar span{color:var(--muted);font-size:12px;margin-left:8px}
+  .term pre{margin:0;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;height:190px;overflow:auto;white-space:pre-wrap}
+  .term .p{color:var(--repo)} .term .c{color:#fff} .term .o{color:var(--muted)} .term .r{color:var(--untracked)} .term .g{color:var(--repo)} .term .y{color:var(--stage)}
+  .cursor{display:inline-block;width:8px;height:15px;background:#fff;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:var(--muted)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.4;cursor:default}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dots span{width:10px;height:10px;border-radius:50%;background:var(--line);cursor:pointer}
+  .dots span.on{background:var(--accent)}
+  .hint{color:var(--muted);font-size:12px}
+
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .analogy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+  .analogy div{background:var(--panel2);border-radius:10px;padding:12px;font-size:14px}
+  .analogy b{display:block;margin-bottom:4px}
+  pre.code{background:#0a0d14;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .q{margin-bottom:16px}
+  .q .opts{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .q button{text-align:left;font-weight:500}
+  .q button.right{border-color:var(--repo);background:rgba(60,207,145,.12)}
+  .q button.wrong{border-color:var(--untracked);background:rgba(255,107,107,.12)}
+  .q .fb{font-size:13px;margin-top:6px;color:var(--muted);min-height:1em}
+  footer{display:flex;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+  @media (max-width:800px){
+    .stage,.below,.analogy{grid-template-columns:1fr}
+    .zone{min-height:150px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* --- shared by lessons 01, 02, 03, 05 --- */
+  .hl{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(240,81,51,.22)}
+  .dim{opacity:.28}
+  .node,.gitem,.card,.zone{transition:opacity .3s,box-shadow .3s,border-color .3s}
+  .analogy.four{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:800px){ .analogy.four{grid-template-columns:1fr 1fr} }
+  /* --- scene: zones and commit graph --- */
+  .stage.n2{grid-template-columns:1fr 1fr} .stage.n1{grid-template-columns:1fr}
+  .stage .zone{min-height:200px;min-width:0}
+  .zone.gitz{border-top:3px solid var(--accent)} .zone.gitz .dot{background:var(--accent)}
+  .zone pre{margin:0;background:#0a0d14;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+  pre .o{color:var(--muted)} pre .r{color:var(--untracked)} pre .g{color:var(--repo)} pre .y{color:var(--stage)} pre .w{color:#fff}
+  .st.ignored{background:rgba(147,160,184,.15);color:var(--muted)}
+  .st.ok{background:rgba(60,207,145,.15);color:var(--repo)}
+  .st.conflict{background:rgba(255,107,107,.15);color:var(--untracked)}
+  .graphbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;margin-bottom:14px}
+  .graph{position:relative}
+  .graph svg{position:absolute;left:0;top:0} .graph line{stroke:var(--repo);stroke-width:2}
+  .gn{position:absolute;width:128px;height:50px;border:1px solid var(--repo);background:#17262a;border-radius:10px;padding:5px 8px;font-size:11.5px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .gn b{display:block;font-family:ui-monospace,Menlo,monospace;color:var(--repo)}
+  .gn.ghost{opacity:.35;border-style:dashed}
+  .refs{position:absolute;width:150px;display:flex;flex-wrap:wrap;gap:3px}
+  .refs .tag{margin:0;white-space:nowrap}
+  @media (max-width:800px){ .stage.n2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Lesson 28</span>
+  <h1>Fork &amp; pull request: contribute to a project</h1>
+  <span class="meta">⏱ about 5 minutes · Module 6: GitHub · <a href="../index.html">All lessons</a></span>
+</header>
+
+<main>
+  <!-- 1. Concept -->
+  <section>
+    <h2>1. The big idea <span class="t">~1 min</span></h2>
+    <p>In Module 4 you pushed to your own repository. You cannot push to someone else's. Instead you <b>fork</b> it (your own copy on GitHub), push to the fork, and open a <b>pull request</b> asking the owner to take your change. We practise on <code>Spoon-Knife</code>, GitHub's public repository for trying this, away from <code>my-website</code>.</p>
+    <div class="analogy">
+      <div style="border-left:3px solid var(--stage)"><b>🏛️ upstream</b>The original project. You can read it.</div>
+      <div style="border-left:3px solid var(--repo)"><b>🍴 origin</b>Your fork. You can write to it.</div>
+      <div style="border-left:3px solid var(--accent)"><b>🔀 Pull request</b>"Please take these commits."</div>
+    </div>
+  </section>
+
+  <!-- 2. Animation -->
+  <section>
+    <h2>2. Watch it happen <span class="t">~2 min</span></h2>
+    <div class="stage" id="stage"></div>
+
+    <div class="below">
+      <div class="explain" id="explain"></div>
+      <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~</span></div><pre id="term"></pre></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">◀ Back</button>
+      <button id="next" class="primary">Next ▶</button>
+      <button id="play">▶ Auto-play</button>
+      <button id="restart">⟲ Restart</button>
+      <span class="hint">Tip: use the ← → arrow keys</span>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- 3. Try it -->
+  <section>
+    <h2>3. Try it yourself <span class="t">~1 min</span></h2>
+    <pre class="code"># 1. In the browser: fork github.com/octocat/Spoon-Knife
+cd ..                      # leave my-website
+git clone https://github.com/YOUR-NAME/Spoon-Knife.git
+cd Spoon-Knife
+git remote add upstream https://github.com/octocat/Spoon-Knife.git
+git switch -c add-my-name
+echo "&lt;p&gt;I was here&lt;/p&gt;" &gt;&gt; index.html &amp;&amp; git commit -am "Add my name"
+git push -u origin add-my-name
+# 2. In the browser: Compare &amp; pull request (the owner will not merge practice requests)
+git fetch upstream &amp;&amp; git switch main &amp;&amp; git merge upstream/main
+cd ../my-website</pre>
+    <div class="box" style="margin-top:12px">GitHub and <code>gh</code> output is shortened and illustrative: your names, numbers and wording may differ.</div>
+    <div class="box" style="margin-top:12px">
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>git remote add upstream &lt;url&gt;</code></td><td>Link the original repository</td></tr>
+        <tr><td><code>git fetch upstream</code></td><td>Get the owner's changes</td></tr>
+        <tr><td><code>git push origin &lt;branch&gt;</code></td><td>Send your branch to your fork</td></tr>
+        <tr><td><code>git remote -v</code></td><td>Check which is origin and which is upstream</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Quiz -->
+  <section>
+    <h2>4. Quick check <span class="t">~1 min</span></h2>
+    <div class="box" id="quiz"></div>
+  </section>
+</main>
+
+<footer>
+  <a href="27-git-blame.html">← 27 · git blame</a>
+  <a href="29-gh-auth-repo.html">29 · gh auth &amp; gh repo →</a>
+</footer>
+
+<script>
+const quiz = [
+ {
+  "q": "Why fork before contributing?",
+  "o": [
+   "You normally cannot push to someone else's repository",
+   "Forks are faster",
+   "Git requires it"
+  ],
+  "a": 0,
+  "e": "A fork is a copy you own."
+ },
+ {
+  "q": "What is a pull request?",
+  "o": [
+   "A git pull command",
+   "A request to merge your commits, with room for review",
+   "A download"
+  ],
+  "a": 1,
+  "e": "It is a GitHub feature built on branches."
+ },
+ {
+  "q": "You push another commit to the same branch. What happens to the open pull request?",
+  "o": [
+   "It updates",
+   "A second one opens",
+   "It closes"
+  ],
+  "a": 0,
+  "e": "The pull request follows the branch."
+ }
+];
+const STORY = [
+ {
+  "title": "Fork on GitHub",
+  "cmd": "# on github.com/octocat/Spoon-Knife click \"Fork\"",
+  "out": [],
+  "text": "GitHub copies the repository into your account.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "text",
+       "Nothing yet"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Clone your fork",
+  "cmd": "git clone https://github.com/asha/Spoon-Knife.git && cd Spoon-Knife",
+  "out": [
+   [
+    "o",
+    "Cloning into 'Spoon-Knife'..."
+   ]
+  ],
+  "text": "<code>origin<\/code> is your fork.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Remember the original",
+  "cmd": "git remote add upstream https://github.com/octocat/Spoon-Knife.git",
+  "out": [],
+  "text": "A second remote lets you fetch the owner's later changes.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Work on a branch",
+  "cmd": "git switch -c add-my-name && echo \"<p>Asha was here<\/p>\" >> index.html && git commit -am \"Add my name\"",
+  "out": [
+   [
+    "o",
+    "Switched to a new branch 'add-my-name'\n[add-my-name 3f1c9a2] Add my name\n 1 file changed, 1 insertion(+)"
+   ]
+  ],
+  "text": "One branch per change keeps pull requests small.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Push to your fork",
+  "cmd": "git push -u origin add-my-name",
+  "out": [
+   [
+    "o",
+    " * [new branch]      add-my-name -> add-my-name"
+   ]
+  ],
+  "text": "The commits are now on GitHub, in your copy.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Open the pull request",
+  "cmd": "# on your fork, click \"Compare & pull request\", describe it, create",
+  "out": [],
+  "text": "The request appears on the original repository, where it can be reviewed and discussed. More pushes to the branch update it.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "Pull request: Add my name",
+       "open",
+       "staged"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "title": "Keep up to date",
+  "cmd": "git fetch upstream && git switch main && git merge upstream/main",
+  "out": [
+   [
+    "o",
+    "Switched to branch 'main'\nAlready up to date."
+   ]
+  ],
+  "text": "🎉 Bring the original's changes into your <code>main<\/code> before starting the next piece of work.",
+  "scene": {
+   "z": [
+    {
+     "t": "🏛️ Original",
+     "s": "octocat/Spoon-Knife",
+     "k": "stagez",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "Pull request: Add my name",
+       "open",
+       "staged"
+      ]
+     ]
+    },
+    {
+     "t": "🍴 Your fork",
+     "s": "asha/Spoon-Knife",
+     "k": "repo",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    },
+    {
+     "t": "💻 Your computer",
+     "s": "Spoon-Knife/",
+     "k": "work",
+     "items": [
+      [
+       "file",
+       "main",
+       "branch",
+       "ok"
+      ],
+      [
+       "file",
+       "add-my-name",
+       "branch",
+       "staged"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+];
+
+let prev = null;
+const W = 160, H = 100;
+function reset(){ prev = null; }
+function draw(s, anim){
+  const old = prev; prev = s;
+  if(s.g) drawGraph(s.g, old && old.g, anim);
+  const stage = document.getElementById('stage');
+  stage.className = 'stage n' + s.z.length;
+  stage.innerHTML = '';
+  s.z.forEach((z,i)=>{
+    const d = document.createElement('div');
+    d.className = 'zone ' + z.k;
+    d.innerHTML = `<h3><span class="dot"></span>${z.t}</h3><div class="sub">${z.s}</div><div class="list"></div>`;
+    const list = d.querySelector('.list');
+    z.items.forEach(it=>{
+      let el;
+      if(it[0]==='file'){ el = makeCard(it[1], it[3]); el.querySelector('.st').textContent = it[2]; }
+      else if(it[0]==='code'){ el = document.createElement('pre'); el.innerHTML = it[1].map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n'); }
+      else { el = document.createElement('div'); el.className = 'empty'; el.textContent = it[1]; }
+      list.appendChild(el);
+      const was = old && old.z[i] && old.z[i].items.some(o=>JSON.stringify(o)===JSON.stringify(it));
+      if(!was) popIn(el, anim);
+    });
+    stage.appendChild(d);
+    if(!old || !old.z[i] || JSON.stringify(old.z[i])!==JSON.stringify(z)) flash(d, anim);
+  });
+}
+function drawGraph(g, old, anim){
+  const box = document.getElementById('graph');
+  const at = {}; g.c.forEach(c=>at[c[0]] = {x:c[1]*W, y:c[2]*H});
+  const w = Math.max(...g.c.map(c=>c[1]))*W + 156, h = Math.max(...g.c.map(c=>c[2]))*H + 96;
+  box.style.width = w+'px'; box.style.height = h+'px';
+  let lines = '';
+  g.c.forEach(c=>c[4].forEach(p=>{ lines += `<line x1="${at[p].x+128}" y1="${at[p].y+25}" x2="${at[c[0]].x}" y2="${at[c[0]].y+25}"/>`; }));
+  box.innerHTML = `<svg width="${w}" height="${h}">${lines}</svg>`;
+  g.c.forEach(([id,x,y,msg,parents,ghost])=>{
+    const n = document.createElement('div');
+    n.className = 'gn' + (ghost?' ghost':''); n.title = msg;
+    n.style.left = at[id].x+'px'; n.style.top = at[id].y+'px';
+    n.innerHTML = `<b>${id}</b>${esc(msg)}`;
+    box.appendChild(n);
+    if(old && !old.c.some(o=>o[0]===id)) popIn(n, anim, 150);
+    const names = Object.keys(g.r).filter(r=>g.r[r]===id);
+    if(names.length){
+      const l = document.createElement('div'); l.className = 'refs';
+      l.style.left = at[id].x+'px'; l.style.top = (at[id].y+55)+'px';
+      l.innerHTML = names.map(r=>r==='HEAD'?'<span class="tag head">HEAD</span>':(r===g.head?'<span class="tag head">HEAD</span>':'')+`<span class="tag branch">${r}</span>`).join('');
+      box.appendChild(l);
+      if(old && names.some(r=>old.r[r]!==id || (r===g.head)!==(r===old.head))) popIn(l, anim, 300);
+    }
+  });
+  box.parentElement.scrollLeft = w;
+}
+
+const steps = STORY.map(x=>({ ...x, run: a=>draw(x.scene, a) }));
+/* ---------- lesson player (same in every lesson) ---------- */
+const $ = id => document.getElementById(id);
+const DUR = 900;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function makeCard(name, status, icon='📄'){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `<span class="ic">${icon}</span><span>${esc(name)}</span><span class="st ${status}">${status}</span>`;
+  return el;
+}
+function setStatus(el, status){ const s = el.querySelector('.st'); s.className = 'st ' + status; s.textContent = status; }
+function slideFrom(el, first, anim){
+  if(!anim || !first) return;
+  const last = el.getBoundingClientRect();
+  el.animate([
+    {transform:`translate(${first.left-last.left}px,${first.top-last.top}px)`, opacity:.5},
+    {transform:'none', opacity:1}
+  ], {duration:DUR, easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function popIn(el, anim, delay=0){
+  if(anim) el.animate([{opacity:0, transform:'scale(.85)'},{opacity:1, transform:'none'}],{duration:450, delay, fill:'backwards', easing:'ease-out'});
+}
+function flash(el, anim){ if(!anim) return; if(typeof el==='string') el=$(el); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+function pulse(el, anim){ if(!anim) return; el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+function mark(...els){ els.forEach(e=>e && e.classList.add('hl')); }
+function emptyNote(list, text){
+  const e = list.querySelector(':scope > .empty');
+  const has = list.querySelector('.card,.commit,.node,.gitem');
+  if(!has && !e){ const d=document.createElement('div'); d.className='empty'; d.textContent=text; list.appendChild(d); }
+  else if(has && e) e.remove();
+}
+
+let current = 0, timer = null, runToken = 0;
+const term = $('term');
+function termLine(step, typed){
+  const cmd = typed===undefined ? step.cmd : step.cmd.slice(0,typed);
+  return `<span class="p">$</span> <span class="c">${esc(cmd)}</span>`;
+}
+function termOut(step){ return step.out.length ? '\n' + step.out.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('') : ''; }
+function hook(name){ if(typeof window[name]==='function') window[name](); }
+
+function go(i, anim=true){
+  current = Math.max(0, Math.min(steps.length-1, i));
+  const token = ++runToken;
+  // rebuild the scene, replay earlier steps instantly, then animate this one
+  reset();
+  for(let k=0;k<current;k++) steps[k].run(false);
+  document.querySelectorAll('.hl,.dim').forEach(e=>e.classList.remove('hl','dim'));
+  hook('refresh');
+  steps[current].run(anim);
+  hook('refresh');
+
+  const s = steps[current];
+  $('explain').innerHTML = `<div class="stepno">STEP ${current+1} OF ${steps.length}</div><div class="title">${s.title}</div><p>${s.text}</p>`;
+  const history = steps.slice(0,current).map(st=>termLine(st)+termOut(st)).join('\n');
+  const prefix = history ? history + '\n' : '';
+  const done = () => { term.innerHTML = prefix + termLine(s) + termOut(s) + '\n<span class="p">$</span> <span class="cursor"></span>'; term.scrollTop = term.scrollHeight; };
+  if(anim){
+    let n = 0;
+    const tick = () => {
+      if(token!==runToken) return;
+      term.innerHTML = prefix + termLine(s,n) + '<span class="cursor"></span>';
+      term.scrollTop = term.scrollHeight;
+      if(n < s.cmd.length){ n++; setTimeout(tick, 28); }
+      else setTimeout(()=>{ if(token===runToken) done(); }, 250);
+    };
+    tick();
+  } else done();
+  $('prev').disabled = current===0;
+  $('next').disabled = current===steps.length-1;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on', k<=current));
+}
+
+steps.forEach((_,k)=>{ const d=document.createElement('span'); d.title='Step '+(k+1); d.onclick=()=>{stop();go(k);}; $('dots').appendChild(d); });
+function stop(){ clearInterval(timer); timer=null; $('play').textContent='▶ Auto-play'; }
+$('next').onclick = ()=>{ stop(); go(current+1); };
+$('prev').onclick = ()=>{ stop(); go(current-1, false); };
+$('restart').onclick = ()=>{ stop(); go(0); };
+$('play').onclick = ()=>{
+  if(timer){ stop(); return; }
+  if(current===steps.length-1) go(0);
+  $('play').textContent='⏸ Pause';
+  timer = setInterval(()=>{ if(current>=steps.length-1){ stop(); return; } go(current+1); }, 5000);
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ stop(); go(current+1); }
+  if(e.key==='ArrowLeft'){ stop(); go(current-1,false); }
+});
+go(0, false);
+
+/* ---------- quiz ---------- */
+$('quiz').innerHTML = quiz.map((x,i)=>`<div class="q"><b>${i+1}. ${x.q}</b><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const i=+b.dataset.q, j=+b.dataset.o, x=quiz[i];
+  b.parentElement.querySelectorAll('button').forEach(btn=>btn.classList.remove('right','wrong'));
+  b.classList.add(j===x.a?'right':'wrong');
+  $('fb'+i).textContent = (j===x.a?'✅ Correct. ':'❌ Not quite. ') + x.e;
+});
+
+</script>
+</body>
+</html>

@@ -53,9 +53,9 @@ Status: ✅ done · 🟡 in progress · ⬜ to do
 ## Module 6 · GitHub
 | # | Topic | Animation idea | Status |
 |---|---|---|---|
-| 28 | Fork & pull request | Your copy → PR → review → merge into the original | ⬜ |
-| 29 | `gh auth` & `gh repo` | Terminal ↔ GitHub login and repo creation | ⬜ |
-| 30 | `gh pr create` / `review` | A PR card moves through open → approved → merged | ⬜ |
-| 31 | Issues & Projects | Cards move across a board | ⬜ |
-| 32 | GitHub Actions | A push triggers a pipeline: build → test → deploy | ⬜ |
-| 33 | GitHub Pages | A repo turns into a live website | ⬜ |
+| 28 | Fork & pull request | Your copy → PR → review → merge into the original | ✅ |
+| 29 | `gh auth` & `gh repo` | Terminal ↔ GitHub login and repo creation | ✅ |
+| 30 | `gh pr create` / `review` | A PR card moves through open → approved → merged | ✅ |
+| 31 | Issues & Projects | Cards move across a board | ✅ |
+| 32 | GitHub Actions | A push triggers a pipeline: build → test → deploy | ✅ |
+| 33 | GitHub Pages | A repo turns into a live website | ✅ |

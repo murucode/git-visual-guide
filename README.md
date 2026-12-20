@@ -46,7 +46,13 @@ git-visual-guide/
 │   ├── 24-git-cherry-pick.html
 │   ├── 25-git-tag.html
 │   ├── 26-git-bisect.html
-│   └── 27-git-blame.html
+│   ├── 27-git-blame.html
+│   ├── 28-fork-pull-request.html
+│   ├── 29-gh-auth-repo.html
+│   ├── 30-gh-pr.html
+│   ├── 31-issues-projects.html
+│   ├── 32-github-actions.html
+│   └── 33-github-pages.html
 ├── CURRICULUM.md                 # Full lesson plan
 └── .github/workflows/pages.yml   # Auto-deploy to GitHub Pages
 ```
